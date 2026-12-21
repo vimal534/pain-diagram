@@ -22,6 +22,10 @@ interface Props {
   nextStepName?: string;
 }
 
+/** Most pain areas a patient can record. */
+const MAX_AREAS = 3;
+const LIMIT_MESSAGE = `You can select up to ${MAX_AREAS} body part(s). Remove one to add another.`;
+
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** Shows the "More below" cue while content sits below the visible part of the scroll area. */
@@ -64,13 +68,13 @@ export default function PainDiagram({ onComplete, onBack, onMenu, step = 7, tota
   const [confirmNoPain, setConfirmNoPain] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ msg: string; info: boolean } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>();
   const scroll = useMoreBelow();
 
-  const showToast = (msg: string) => {
+  const showToast = (msg: string, info = false) => {
     clearTimeout(toastTimer.current);
-    setToast(msg);
+    setToast({ msg, info });
     toastTimer.current = setTimeout(() => setToast(null), 5000);
   };
   useEffect(() => () => clearTimeout(toastTimer.current), []);
@@ -89,6 +93,11 @@ export default function PainDiagram({ onComplete, onBack, onMenu, step = 7, tota
 
   const openRegion = (regionId: string) => {
     const i = areaFor(areas, regionId);
+    // Marked areas can always be edited; a new one is refused once the limit is reached.
+    if (i < 0 && areas.length >= MAX_AREAS) {
+      showToast(LIMIT_MESSAGE, true);
+      return;
+    }
     if (noPain) {
       setNoPain(false);
       showToast('“I don\'t have any pain or injury” was cleared');
@@ -230,7 +239,9 @@ export default function PainDiagram({ onComplete, onBack, onMenu, step = 7, tota
                   <AreaCard key={a.id} area={a} n={i + 1} onEdit={() => editArea(a)} onRemove={() => setDeleteIndex(i)} />
                 ))}
               </ul>
-              <div style={{ textAlign: 'center', fontSize: 14, color: colors.textBody, marginTop: 4 }}>Tap the body to add another.</div>
+              <div style={{ textAlign: 'center', fontSize: 14, color: colors.textBody, marginTop: 4 }}>
+                {areas.length >= MAX_AREAS ? LIMIT_MESSAGE : 'Tap the body to add another.'}
+              </div>
             </section>
           )}
         </div>
@@ -281,7 +292,7 @@ export default function PainDiagram({ onComplete, onBack, onMenu, step = 7, tota
         </div>
       </footer>
 
-      {toast && !done && <Toast message={toast} />}
+      {toast && !done && <Toast message={toast.msg} info={toast.info} />}
 
       {draft && (
         <DetailDialog draft={draft} attempted={attempted} onChange={update => setDraft(d => (d ? update(d) : d))} onSave={saveDraft} onCancel={closeDraft} />
