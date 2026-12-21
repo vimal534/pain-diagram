@@ -26,6 +26,9 @@ interface Props {
 const MAX_AREAS = 3;
 const LIMIT_MESSAGE = `You can select up to ${MAX_AREAS} body part(s). Remove one to add another.`;
 
+export { buildPainReport, figureSvg, painReportImages, painReportPayload } from './report';
+export type { PainReport, PainReportCard, PainReportImages, PainReportPayload } from './report';
+
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** Shows the "More below" cue while content sits below the visible part of the scroll area. */

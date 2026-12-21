@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { PainArea, View } from '../../types/pain';
-import { REGIONS, areaFor, findRegion, spans, twinId } from './model';
+import { REGIONS, areaFor, badgesFor, findRegion } from './model';
 import { colors, font } from './tokens';
 
-const FULL_VIEWBOX = '150 50 720 1430';
+export const FULL_VIEWBOX = '150 50 720 1430';
 
 // Whether the patient's last input was the keyboard (Tab, arrows, Enter) rather than touch or mouse.
 let usingKeyboard = false;
@@ -38,16 +38,7 @@ export default function BodyFigure({ view, areas, locked = false, onTap, onHint 
   const regions = REGIONS[view];
   const focusRegion = focusId ? findRegion(focusId) : null;
 
-  // Number badges: an area marked on the other view shows here too when it spans both sides.
-  const badges = areas.flatMap((a, i) => {
-    let rid = a.id;
-    if (a.view !== view) {
-      if (!spans(a) || areas.some(b => b.id === twinId(a.id))) return [];
-      rid = twinId(a.id);
-    }
-    const r = findRegion(rid);
-    return [{ key: a.id, n: i + 1, cx: r.cx, cy: r.cy }];
-  });
+  const badges = badgesFor(view, areas);
 
   return (
     <svg viewBox={FULL_VIEWBOX} width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style={{ display: 'block' }}>
