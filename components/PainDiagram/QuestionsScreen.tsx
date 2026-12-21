@@ -222,7 +222,7 @@ function ChipGroup({ options, selected, onToggle }: { options: string[]; selecte
           <button key={opt} onClick={() => onToggle(opt)} style={{
             padding: '9px 16px', borderRadius: radius.chip, outline: 'none', cursor: 'pointer', minHeight: 40,
             border: `1.5px solid ${active ? colors.primary : '#E5E7EB'}`,
-            backgroundColor: active ? 'rgba(36,135,245,0.07)' : '#FAFAFA',
+            backgroundColor: active ? 'rgba(0,143,160,0.07)' : '#FAFAFA',
             transition: 'all 0.15s',
           }}>
             <span style={{ fontFamily: font.body, fontWeight: active ? 600 : 400, fontSize: 14, color: active ? colors.primary : colors.text }}>

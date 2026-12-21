@@ -110,7 +110,7 @@ const NEXT_STEPS = [
   {
     icon: (
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-        <path d="M8 1L10 6H15L11 9.5L12.5 15L8 12L3.5 15L5 9.5L1 6H6L8 1Z" stroke="#2487F5" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <path d="M8 1L10 6H15L11 9.5L12.5 15L8 12L3.5 15L5 9.5L1 6H6L8 1Z" stroke="#008FA0" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </svg>
     ),
     bg: '#EFF6FF',

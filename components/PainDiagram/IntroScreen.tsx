@@ -63,7 +63,7 @@ export default function IntroScreen({ onStart }: Props) {
               }}>
                 <div style={{
                   width: 20, height: 20, borderRadius: '50%', flexShrink: 0, marginTop: 1,
-                  backgroundColor: 'rgba(36,135,245,0.1)',
+                  backgroundColor: 'rgba(0,143,160,0.1)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                 }}>
                   <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
@@ -105,7 +105,7 @@ export default function IntroScreen({ onStart }: Props) {
         <button onClick={onStart} style={{
           width: '100%', padding: '17px 0', borderRadius: radius.button,
           border: 'none', backgroundColor: colors.primary,
-          cursor: 'pointer', boxShadow: '0 4px 16px rgba(36,135,245,0.3)',
+          cursor: 'pointer', boxShadow: '0 4px 16px rgba(0,143,160,0.3)',
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
         }}>
           <span style={{ fontFamily: font.heading, fontWeight: 700, fontSize: 16, color: '#FFFFFF' }}>

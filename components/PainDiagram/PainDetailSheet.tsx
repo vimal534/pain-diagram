@@ -81,7 +81,7 @@ export default function PainDetailSheet({ region, onUpdate, onRemove, onSave, on
                 <button key={spot} onClick={() => setSpot(spot)} style={{
                   padding: '9px 18px', borderRadius: 999, outline: 'none', cursor: 'pointer',
                   border: `1.5px solid ${active ? colors.primary : '#E5E7EB'}`,
-                  backgroundColor: active ? 'rgba(36,135,245,0.06)' : '#FFFFFF',
+                  backgroundColor: active ? 'rgba(0,143,160,0.06)' : '#FFFFFF',
                   transition: 'all 0.15s',
                 }}>
                   <span style={{ fontFamily: font.body, fontWeight: active ? 600 : 400, fontSize: 14, color: active ? colors.primary : colors.text }}>
@@ -127,7 +127,7 @@ export default function PainDetailSheet({ region, onUpdate, onRemove, onSave, on
                   <button key={desc} onClick={() => toggleDesc(desc)} style={{
                     padding: '9px 18px', borderRadius: 999, outline: 'none', cursor: 'pointer',
                     border: `1.5px solid ${active ? colors.primary : '#E5E7EB'}`,
-                    backgroundColor: active ? 'rgba(36,135,245,0.06)' : '#FFFFFF',
+                    backgroundColor: active ? 'rgba(0,143,160,0.06)' : '#FFFFFF',
                     transition: 'all 0.15s',
                   }}>
                     <span style={{ fontFamily: font.body, fontWeight: active ? 600 : 400, fontSize: 14, color: active ? colors.primary : colors.text }}>
@@ -155,7 +155,7 @@ export default function PainDetailSheet({ region, onUpdate, onRemove, onSave, on
             flex: 1, padding: '15px 0', borderRadius: radius.button, border: 'none',
             backgroundColor: canSave ? colors.primary : '#E5E7EB',
             cursor: canSave ? 'pointer' : 'default',
-            boxShadow: canSave ? '0 4px 14px rgba(36,135,245,0.3)' : 'none',
+            boxShadow: canSave ? '0 4px 14px rgba(0,143,160,0.3)' : 'none',
             fontFamily: font.heading, fontWeight: 700, fontSize: 15,
             color: canSave ? '#FFF' : '#9CA3AF',
             transition: 'all 0.18s',

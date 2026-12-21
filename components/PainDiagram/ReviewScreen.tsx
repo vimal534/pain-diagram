@@ -232,8 +232,8 @@ export default function ReviewScreen({
                         </button>
                         <button onClick={() => onEditRegion(sr.region.id)} style={{
                           flex: 1, padding: '13px 0', borderRadius: 14,
-                          border: `1px solid rgba(36,135,245,0.28)`,
-                          backgroundColor: 'rgba(36,135,245,0.05)', cursor: 'pointer',
+                          border: `1px solid rgba(0,143,160,0.28)`,
+                          backgroundColor: 'rgba(0,143,160,0.05)', cursor: 'pointer',
                           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7,
                         }}>
                           <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
@@ -252,7 +252,7 @@ export default function ReviewScreen({
           {/* Add another */}
           <button onClick={onAddAnother} style={{
             width: '100%', padding: '16px 0', borderRadius: 20,
-            border: `2px dashed rgba(36,135,245,0.35)`, backgroundColor: 'rgba(36,135,245,0.03)',
+            border: `2px dashed rgba(0,143,160,0.35)`, backgroundColor: 'rgba(0,143,160,0.03)',
             cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
           }}>
             <span style={{ fontFamily: font.body, fontSize: 20, color: colors.primary, fontWeight: 300, lineHeight: 1 }}>+</span>
@@ -334,7 +334,7 @@ export default function ReviewScreen({
           <button onClick={handleUndo} style={{
             background: 'none', border: 'none', cursor: 'pointer',
             fontFamily: font.heading, fontWeight: 700, fontSize: 14, color: colors.primary,
-            padding: '4px 8px', borderRadius: 8, backgroundColor: 'rgba(36,135,245,0.15)',
+            padding: '4px 8px', borderRadius: 8, backgroundColor: 'rgba(0,143,160,0.15)',
           }}>
             Undo
           </button>
