@@ -29,7 +29,7 @@ export function Progress({ step, total, next }: { step: number; total: number; n
   );
 }
 
-export function Toast({ message }: { message: string }) {
+export function Toast({ message, info = false }: { message: string; info?: boolean }) {
   return (
     <div role="status" style={{
       position: 'absolute', left: 16, right: 16, bottom: 100, zIndex: 15, background: colors.toast, color: '#fff', borderRadius: radius.card,
@@ -37,8 +37,19 @@ export function Toast({ message }: { message: string }) {
     }}>
       <span style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 15, padding: '6px 0' }}>
         <svg width="22" height="22" viewBox="0 0 22 22" fill="none" style={{ flex: 'none' }} aria-hidden="true">
-          <path d="M19.5 10.2V11a8.5 8.5 0 1 1-5-7.75" stroke={colors.toastIcon} strokeWidth="1.8" strokeLinecap="round" />
-          <path d="M19.5 4.2L11 12.7l-2.6-2.6" stroke={colors.toastIcon} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          {info ? (
+            // An "i" in a circle: the request was not done, but nothing is wrong.
+            <>
+              <circle cx="11" cy="11" r="8.5" stroke={colors.toastIcon} strokeWidth="1.8" />
+              <path d="M11 10v5" stroke={colors.toastIcon} strokeWidth="1.8" strokeLinecap="round" />
+              <circle cx="11" cy="7" r="1.1" fill={colors.toastIcon} />
+            </>
+          ) : (
+            <>
+              <path d="M19.5 10.2V11a8.5 8.5 0 1 1-5-7.75" stroke={colors.toastIcon} strokeWidth="1.8" strokeLinecap="round" />
+              <path d="M19.5 4.2L11 12.7l-2.6-2.6" stroke={colors.toastIcon} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </>
+          )}
         </svg>
         {message}
       </span>
