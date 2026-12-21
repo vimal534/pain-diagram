@@ -1,0 +1,26 @@
+import { colors } from './tokens';
+
+// Hover, focus and motion rules that inline styles can't express.
+const css = `
+.pd-root button { font-family: inherit; }
+.pd-root button:focus-visible, .pd-root input:focus-visible, .pd-focusable:focus-visible {
+  outline: 2px solid ${colors.primaryText}; outline-offset: 2px;
+}
+.pd-root [role="dialog"]:focus, .pd-root [role="alertdialog"]:focus { outline: none; }
+.pd-primary:hover { background: ${colors.primaryDark} !important; }
+.pd-icon:hover { background: ${colors.surfaceMutedHover} !important; }
+.pd-icon-danger:hover { background: ${colors.errorSoft} !important; color: ${colors.error} !important; }
+.pd-danger:hover { background: ${colors.errorHover} !important; }
+.pd-neutral:hover { background: ${colors.surfaceMutedHover} !important; }
+.pd-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+.pd-scroll::-webkit-scrollbar { width: 0; height: 0; }
+.pd-text-input:focus { border-color: ${colors.primary} !important; }
+.pd-slider:has(input:focus-visible) .pd-thumb { outline: 2px solid ${colors.primaryText}; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .pd-root * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+`;
+
+export default function GlobalStyles() {
+  return <style>{css}</style>;
+}

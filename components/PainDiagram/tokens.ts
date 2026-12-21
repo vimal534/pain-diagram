@@ -1,48 +1,60 @@
+// Design tokens from the approved Claude Artifact (Pain Diagram Prototype v2).
+
 export const colors = {
-  bg: '#F2F4F8',
+  page: '#ECEDF1',
+  bezel: '#15161C',
+  surface: '#FFFFFF',
+  surfaceSubtle: '#F6F7F9',     // body card
+  surfaceMuted: '#F1F2F5',      // icon buttons, tags
+  surfaceMutedHover: '#E4E6EB',
+  tabTrack: '#E8E9EE',
+
   primary: '#008FA0',
-  primaryDark: '#007A89',
-  secondary: '#5C5CE6',
-  text: '#111827',
-  textSecondary: '#6B7280',
-  textMuted: '#9CA3AF',
-  border: '#E5E7EB',
-  cardBg: '#FFFFFF',
-  selectedBg: 'rgba(0, 143, 160, 0.08)',
-  orange: '#F97316',
-  orangeBg: '#FFF7ED',
-  yellow: '#F59E0B',
-  yellowBg: '#FFFBEB',
-  red: '#EF4444',
-  redBg: '#FEF2F2',
-  green: '#10B981',
-  greenBg: '#ECFDF5',
-  zoneBorder: 'rgba(120, 130, 170, 0.35)',
-  zoneFill: 'rgba(200, 210, 240, 0.15)',
+  primaryDark: '#007A89',       // primary hover / pressed
+  primaryText: '#00707D',       // teal text on white (AA)
+  primarySoft: '#F0F8F9',       // selected option background
+  successSoft: '#E5F4F6',
+
+  text: '#1A1A2E',
+  textBody: '#3F4250',
+  textMuted: '#5B5E6B',
+  checkboxOff: '#9A9DA8',
+
+  divider: '#E6E7EB',
+  borderCard: '#E1E2E7',
+  borderListCard: '#E3E5EC',
+  borderControl: '#DCDDE3',
+  borderInput: '#C9CBD3',
+
+  error: '#B42318',
+  errorHover: '#9A1C13',
+  errorBorder: '#E4B4AE',
+  errorSoft: '#FDECEA',
+
+  bodyBase: '#E0E1E7',
+  bodyHover: '#C9CBD5',
+  bodySelected: '#2F6FD0',      // 3.7:1 against the unmarked body
+
+  toast: '#1F2130',
+  toastIcon: '#7CC4A4',
+  countBadge: '#5B5E6B',
+  scrim: 'rgba(22, 24, 40, 0.45)',
+  sliderTrack: '#E6E7EB',
+  sliderThumbBorder: '#B8BAC2',
 };
 
-export const radius = {
-  card: 24,
-  button: 18,
-  chip: 50,    // fully rounded pills
-  sheet: 28,
-  badge: 8,
-};
+export const severityColor = { Mild: '#109E5C', Moderate: '#E8A33D', Severe: '#D92D20' } as const;
+
+export const radius = { control: 8, card: 10, panel: 14, dialog: 16, frame: 44, screen: 34, pill: 25 };
 
 export const shadow = {
-  card: '0px 1px 12px rgba(0,0,0,0.07)',
-  sheet: '0px -4px 40px rgba(0,0,0,0.14)',
-  button: '0px 4px 16px rgba(0,143,160,0.28)',
-  toast: '0px 4px 20px rgba(0,0,0,0.15)',
+  frame: '0 30px 60px -20px rgba(20, 22, 40, 0.35)',
+  tab: '0 1px 2px rgba(20, 22, 40, 0.15)',
+  footer: '0 -6px 16px -10px rgba(20, 22, 40, 0.18)',
+  dialog: '0 20px 40px rgba(0, 0, 0, 0.2)',
+  toast: '0 10px 24px rgba(0, 0, 0, 0.2)',
+  floating: '0 4px 12px rgba(20, 22, 40, 0.12)',
+  thumb: '0 1px 3px rgba(20, 22, 40, 0.2)',
 };
 
-export const font = {
-  heading: '"Plus Jakarta Sans", sans-serif',
-  body: '"Inter", sans-serif',
-};
-
-export const SEVERITY_COLORS: Record<string, { dot: string; bg: string; border: string; text: string }> = {
-  mild:     { dot: '#F59E0B', bg: '#FFFBEB', border: '#F59E0B', text: '#92400E' },
-  moderate: { dot: '#F97316', bg: '#FFF7ED', border: '#F97316', text: '#9A3412' },
-  severe:   { dot: '#EF4444', bg: '#FEF2F2', border: '#EF4444', text: '#991B1B' },
-};
+export const font = { family: 'Roboto, system-ui, sans-serif' };
