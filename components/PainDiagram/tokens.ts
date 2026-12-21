@@ -1,7 +1,7 @@
 export const colors = {
   bg: '#F2F4F8',
   primary: '#008FA0',
-  primaryDark: '#1A6FD4',
+  primaryDark: '#007A89',
   secondary: '#5C5CE6',
   text: '#111827',
   textSecondary: '#6B7280',
@@ -32,7 +32,7 @@ export const radius = {
 export const shadow = {
   card: '0px 1px 12px rgba(0,0,0,0.07)',
   sheet: '0px -4px 40px rgba(0,0,0,0.14)',
-  button: '0px 4px 16px rgba(36,135,245,0.28)',
+  button: '0px 4px 16px rgba(0,143,160,0.28)',
   toast: '0px 4px 20px rgba(0,0,0,0.15)',
 };
 
