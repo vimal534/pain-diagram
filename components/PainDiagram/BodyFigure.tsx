@@ -1,9 +1,21 @@
-import { useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { PainArea, View } from '../../types/pain';
 import { REGIONS, areaFor, findRegion, spans, twinId } from './model';
 import { colors, font } from './tokens';
 
 const FULL_VIEWBOX = '150 50 720 1430';
+
+// Whether the patient's last input was the keyboard (Tab, arrows, Enter) rather than touch or mouse.
+let usingKeyboard = false;
+let listening = false;
+function useInputModality() {
+  useEffect(() => {
+    if (listening) return;
+    listening = true;
+    document.addEventListener('keydown', e => { if (!e.metaKey && !e.altKey && !e.ctrlKey) usingKeyboard = true; }, true);
+    document.addEventListener('pointerdown', () => { usingKeyboard = false; }, true);
+  }, []);
+}
 
 interface Props {
   view: View;
@@ -17,7 +29,7 @@ interface Props {
 export default function BodyFigure({ view, areas, onTap, onHint }: Props) {
   const [hover, setHover] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
-  const pointer = useRef(false);
+  useInputModality();
 
   const hint = (id: string | null) => { setHover(id); onHint(id); };
 
@@ -50,11 +62,12 @@ export default function BodyFigure({ view, areas, onTap, onHint }: Props) {
             style={{ cursor: 'pointer', outline: 'none', transition: 'fill .15s' }}
             onClick={() => onTap(r.id)}
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap(r.id); } }}
-            onMouseEnter={() => hint(r.id)}
-            onMouseLeave={() => hint(null)}
-            // Keyboard focus gets a visible ring; pointer taps don't.
-            onPointerDown={() => { pointer.current = true; }}
-            onFocus={() => { hint(r.id); setFocusId(pointer.current ? null : r.id); pointer.current = false; }}
+            // Hover is for a real mouse; a tap shouldn't leave a hover state behind.
+            onPointerEnter={e => { if (e.pointerType === 'mouse') hint(r.id); }}
+            onPointerLeave={e => { if (e.pointerType === 'mouse') hint(null); }}
+            // Only keyboard focus shows the outline and name. Focus that comes back after a tapped
+            // dialog closes stays invisible.
+            onFocus={() => { if (usingKeyboard) { hint(r.id); setFocusId(r.id); } }}
             onBlur={() => { hint(null); setFocusId(null); }}
           >
             {r.paths.map((d, j) => <path key={j} d={d} />)}
