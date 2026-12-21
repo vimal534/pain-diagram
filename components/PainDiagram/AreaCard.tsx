@@ -1,5 +1,5 @@
 import type { PainArea } from '../../types/pain';
-import { isComplete, spans, typeText } from './model';
+import { isComplete, severityText, typeText, viewTagOf } from './model';
 import { colors, radius } from './tokens';
 
 interface Props {
@@ -17,10 +17,8 @@ const iconButton = {
 /** One row of "Your Pain Areas". */
 export default function AreaCard({ area: a, n, onEdit, onRemove }: Props) {
   const types = typeText(a);
-  const severity = a.severity
-    ? a.score != null ? `${a.score}/10 ${a.score === 0 ? 'No pain' : a.severity}` : a.severity
-    : 'Not rated';
-  const viewTag = spans(a) ? 'Front + back' : a.view === 'front' ? 'Front' : 'Back';
+  const severity = severityText(a);
+  const viewTag = viewTagOf(a);
 
   return (
     <li style={{

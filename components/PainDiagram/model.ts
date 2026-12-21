@@ -136,4 +136,26 @@ export const cleanArea = (a: PainArea): PainArea => ({
   other: a.types.includes('Other') ? a.other : '',
 });
 
+/**
+ * Where each area's number badge sits on one view. An area marked on the other view shows here too
+ * when its choices span both sides, unless that side has its own area.
+ */
+export const badgesFor = (view: View, areas: PainArea[]) =>
+  areas.flatMap((a, i) => {
+    let rid = a.id;
+    if (a.view !== view) {
+      if (!spans(a) || areas.some(b => b.id === twinId(a.id))) return [];
+      rid = twinId(a.id);
+    }
+    const r = findRegion(rid);
+    return [{ key: a.id, n: i + 1, cx: r.cx, cy: r.cy }];
+  });
+
+/** "Front", "Back" or "Front + back", as the area list shows it. */
+export const viewTagOf = (a: PainArea) => (spans(a) ? 'Front + back' : a.view === 'front' ? 'Front' : 'Back');
+
+/** "8/10 Severe", "Moderate" (rated without a number) or "Not rated". */
+export const severityText = (a: PainArea) =>
+  a.severity ? (a.score != null ? `${a.score}/10 ${a.score === 0 ? 'No pain' : a.severity}` : a.severity) : 'Not rated';
+
 export const plural = (n: number, one: string, many: string) => n + ' ' + (n === 1 ? one : many);
