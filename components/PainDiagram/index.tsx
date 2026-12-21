@@ -27,7 +27,9 @@ interface Props {
 
 /** Most pain areas a patient can record. */
 const MAX_AREAS = 3;
-const LIMIT_MESSAGE = `You can select up to ${MAX_AREAS} body part(s). Remove one to add another.`;
+const LIMIT_STATUS = `${MAX_AREAS} of ${MAX_AREAS} areas marked.`;
+const LIMIT_ACTION = 'To add another, remove one from Your Pain Areas.';
+const LIMIT_MESSAGE = `${LIMIT_STATUS} ${LIMIT_ACTION}`;
 
 export { buildPainReport, figureSvg, painReportImages, painReportPayload } from './report';
 export { openPainDiagramPdf, painDiagramPdf } from './pdf';
@@ -233,13 +235,14 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
                 <span key={nudge} className={nudge ? 'pd-nudge' : undefined} style={{
                   display: 'inline-flex', alignItems: 'flex-start', gap: 8, textAlign: 'left', padding: '8px 12px', borderRadius: radius.card,
                   background: colors.primarySoft, color: colors.primaryText, fontSize: 13, lineHeight: 1.4,
+                  border: `0.5px solid ${colors.primary}`,
                 }}>
                   <svg width="16" height="16" viewBox="0 0 22 22" fill="none" aria-hidden="true" style={{ flex: 'none', marginTop: 1 }}>
                     <circle cx="11" cy="11" r="8.5" stroke="currentColor" strokeWidth="1.8" />
                     <path d="M11 10v5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                     <circle cx="11" cy="7" r="1.1" fill="currentColor" />
                   </svg>
-                  {LIMIT_MESSAGE}
+                  <span><strong style={{ fontWeight: 700 }}>{LIMIT_STATUS}</strong> {LIMIT_ACTION}</span>
                 </span>
               ) : 'Tap where it hurts'}
             </div>
@@ -263,9 +266,10 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
                   <AreaCard key={a.id} area={a} n={i + 1} onEdit={() => editArea(a)} onRemove={() => setDeleteIndex(i)} />
                 ))}
               </ul>
-              <div style={{ textAlign: 'center', fontSize: 14, color: colors.textBody, marginTop: 4 }}>
-                {atLimit ? `${MAX_AREAS} of ${MAX_AREAS} body parts selected.` : 'Tap the body to add another.'}
-              </div>
+              {/* At the limit, the note under the figure explains what to do. */}
+              {!atLimit && (
+                <div style={{ textAlign: 'center', fontSize: 14, color: colors.textBody, marginTop: 4 }}>Tap the body to add another.</div>
+              )}
             </section>
           )}
         </div>
