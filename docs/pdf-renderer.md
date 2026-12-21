@@ -126,6 +126,11 @@ Notes for FPDF:
 
 ## 4. Check it
 
+`docs/samples/pain-diagram-page-samples.pdf` is this page as a real PDF, laid out by following the
+FPDF example above step by step (same millimetre positions, core Helvetica, Windows-1252 text):
+page 1 is the three areas from the reviewed intake PDF, page 2 has typed answers, no rating and
+an area on both figures, page 3 is the no-pain case. Compare the PDF your server makes with it.
+
 - `/?preview=pdf` shows this page for the three areas in the PDF that was reviewed.
 - `/?preview=pdf&sample=edge` shows typed answers, no rating, and an area on both figures.
 - `/?preview=pdf&sample=none` shows the no-pain case.
