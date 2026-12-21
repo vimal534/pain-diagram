@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import healthproLogo from '../../src/assets/Healthpro-logo.png';
 import { colors, radius, shadow } from './tokens';
 
@@ -57,17 +58,47 @@ export function Toast({ message, info = false }: { message: string; info?: boole
   );
 }
 
-export function SavedPanel({ text, nextStep, onBack }: { text: string; nextStep: string; onBack: () => void }) {
+export function SavedPanel({ text, nextStep, onBack, onViewPdf }: {
+  text: string;
+  nextStep: string;
+  onBack: () => void;
+  /** Builds the PDF and opens it in a new tab; resolves false if that failed. */
+  onViewPdf?: () => Promise<boolean>;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); }, []);
+  const viewPdf = async () => {
+    if (!onViewPdf || busy) return;
+    setBusy(true);
+    setFailed(false);
+    const ok = await onViewPdf();
+    setBusy(false);
+    setFailed(!ok);
+  };
   return (
     <div style={{ position: 'absolute', inset: '64px 0 0', zIndex: 10, background: colors.surface, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 32, textAlign: 'center' }}>
       <div style={{ width: 64, height: 64, borderRadius: 32, background: colors.successSoft, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <svg width="28" height="22" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5l3.5 3.5L11 1.5" stroke={colors.primary} strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </div>
-      <h2 role="status" style={{ margin: 0, fontSize: 21, fontWeight: 700 }}>Pain diagram saved</h2>
+      {/* Focus lands on the heading, so screen readers hear it and no button shows a focus ring after a tap. */}
+      <h2 ref={heading} role="status" tabIndex={-1} style={{ margin: 0, fontSize: 21, fontWeight: 700, outline: 'none' }}>Pain diagram saved</h2>
       <div style={{ fontSize: 15, color: colors.textMuted }}>{text}</div>
       <div style={{ fontSize: 13, color: colors.textMuted, marginTop: 12 }}>{nextStep}</div>
-      <button type="button" onClick={onBack} autoFocus
-        style={{ marginTop: 8, height: 48, padding: '0 20px', borderRadius: radius.control, border: `1.5px solid ${colors.primary}`, background: colors.surface, color: colors.primaryText, fontSize: 16, fontWeight: 500, cursor: 'pointer' }}>
+      {onViewPdf && (
+        <button type="button" className="pd-primary" onClick={viewPdf} aria-disabled={busy}
+          style={{ marginTop: 8, height: 48, padding: '0 20px', minWidth: 240, borderRadius: radius.control, border: 0, background: colors.primary, color: '#fff', fontSize: 16, fontWeight: 500, cursor: busy ? 'progress' : 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5 2.5h6.5L16 7v10.5H5z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+            <path d="M11.5 2.5V7H16" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+          </svg>
+          {busy ? 'Preparing the PDF…' : 'Check the PDF update'}
+        </button>
+      )}
+      {failed && <div role="alert" style={{ fontSize: 14, color: colors.error }}>The PDF couldn't be created. Try again.</div>}
+      <button type="button" onClick={onBack}
+        style={{ height: 44, padding: '0 16px', border: 0, background: 'transparent', color: colors.primaryText, fontSize: 15, fontWeight: 500, cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 3 }}>
         Back to pain diagram
       </button>
     </div>
