@@ -7,10 +7,13 @@ import Checkbox from './Checkbox';
 import DetailDialog, { type Draft } from './DetailDialog';
 import { DeleteAreaDialog, NoPainDialog } from './ConfirmDialogs';
 import { Header, Progress, SavedPanel, Toast } from './Chrome';
+import { openPainDiagramPdf } from './pdf';
 import { areaFor, cleanArea, findRegion, isComplete, missingOf, newArea, plural } from './model';
 import { colors, font, radius, shadow } from './tokens';
 
 interface Props {
+  /** Shows "Check the PDF update" on the saved screen, which opens the pain diagram PDF. */
+  showPdf?: boolean;
   /** Called when the patient finishes: their pain areas, or that they have none. */
   onComplete?: (result: PainDiagramResult) => void;
   /** Footer Back button: returns to the previous intake step. */
@@ -27,6 +30,7 @@ const MAX_AREAS = 3;
 const LIMIT_MESSAGE = `You can select up to ${MAX_AREAS} body part(s). Remove one to add another.`;
 
 export { buildPainReport, figureSvg, painReportImages, painReportPayload } from './report';
+export { openPainDiagramPdf, painDiagramPdf } from './pdf';
 export type { PainReport, PainReportCard, PainReportImages, PainReportPayload } from './report';
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -60,7 +64,7 @@ function useMoreBelow() {
   return { el, moreBelow, check, scrollMore };
 }
 
-export default function PainDiagram({ onComplete, onBack, onMenu, step = 7, totalSteps = 16, nextStepName = 'Social History' }: Props) {
+export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true, step = 7, totalSteps = 16, nextStepName = 'Social History' }: Props) {
   const [areas, setAreas] = useState<PainArea[]>([]);
   const [view, setView] = useState<View>('front');
   const [noPain, setNoPain] = useState(false);
@@ -71,6 +75,7 @@ export default function PainDiagram({ onComplete, onBack, onMenu, step = 7, tota
   const [confirmNoPain, setConfirmNoPain] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
+  const [saved, setSaved] = useState<PainDiagramResult | null>(null);
   const [toast, setToast] = useState<{ msg: string; info: boolean } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>();
   const scroll = useMoreBelow();
@@ -143,6 +148,7 @@ export default function PainDiagram({ onComplete, onBack, onMenu, step = 7, tota
   };
 
   const finish = (result: PainDiagramResult) => {
+    setSaved(result);
     setDone(true);
     onComplete?.(result);
   };
@@ -329,6 +335,7 @@ export default function PainDiagram({ onComplete, onBack, onMenu, step = 7, tota
           text={noPain ? 'You told us you have no pain or injury.' : plural(areas.length, 'pain area recorded.', 'pain areas recorded.')}
           nextStep={`Step ${step + 1} of ${totalSteps} · ${nextStepName}`}
           onBack={() => setDone(false)}
+          onViewPdf={showPdf && saved ? () => openPainDiagramPdf(saved) : undefined}
         />
       )}
     </div>
