@@ -98,7 +98,7 @@ export function SavedPanel({ text, nextStep, onBack, onViewPdf }: {
       )}
       {failed && <div role="alert" style={{ fontSize: 14, color: colors.error }}>The PDF couldn't be created. Try again.</div>}
       <button type="button" onClick={onBack}
-        style={{ height: 44, padding: '0 16px', border: 0, background: 'transparent', color: colors.primaryText, fontSize: 15, fontWeight: 500, cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 3 }}>
+        style={{ height: 48, padding: '0 20px', minWidth: 240, borderRadius: radius.control, border: `1.5px solid ${colors.primary}`, background: colors.surface, color: colors.primaryText, fontSize: 16, fontWeight: 500, cursor: 'pointer' }}>
         Back to pain diagram
       </button>
     </div>
