@@ -1,6 +1,6 @@
 export const colors = {
   bg: '#F2F4F8',
-  primary: '#2487F5',
+  primary: '#008FA0',
   primaryDark: '#1A6FD4',
   secondary: '#5C5CE6',
   text: '#111827',
@@ -8,7 +8,7 @@ export const colors = {
   textMuted: '#9CA3AF',
   border: '#E5E7EB',
   cardBg: '#FFFFFF',
-  selectedBg: 'rgba(36, 135, 245, 0.08)',
+  selectedBg: 'rgba(0, 143, 160, 0.08)',
   orange: '#F97316',
   orangeBg: '#FFF7ED',
   yellow: '#F59E0B',
