@@ -1,64 +1,35 @@
-export type BodyView = 'front' | 'back';
+export type View = 'front' | 'back';
+export type Side = 'L' | 'R';
+export type Severity = 'Mild' | 'Moderate' | 'Severe';
 
-export type PainLevel = 'mild' | 'moderate' | 'severe';
-
-export type PainDescriptor =
-  | 'Sharp'
-  | 'Burning'
-  | 'Stiffness'
-  | 'Throbbing'
-  | 'Tingling'
-  | 'Numbness';
-
-export type PainStart =
-  | 'After an injury or accident'
-  | 'Direct impact'
-  | 'After exercise or lifting'
-  | 'Woke up with it'
-  | 'Gradually over time'
-  | 'Not sure';
-
-export type Duration =
-  | 'Less than 24 hours'
-  | '1–7 days'
-  | '1–4 weeks'
-  | '1–6 months'
-  | 'More than 6 months';
-
-export type Pattern = 'Improving' | 'Stable' | 'Worsening';
-
-export type DailyImpact = 'None' | 'Some' | 'A lot' | 'Severely' | 'Unable';
-
+/** One tappable part of the body figure. `side` is the patient's side, not the viewer's. */
 export interface BodyRegion {
+  id: string;            // `${view}:${key}:${side | 'C'}`
+  key: string;           // e.g. 'head', 'upperArm'
+  side: Side | null;
+  view: View;
+  label: string;         // e.g. 'Right upper arm'
+  paths: string[];       // SVG path data
+  cx: number;            // badge center
+  cy: number;
+}
+
+/** A pain area the patient has recorded. */
+export interface PainArea {
   id: string;
+  view: View;
   label: string;
-  side: 'left' | 'right' | 'center';
-  view: BodyView;
-  // click zone as percentage of body image
-  top: number;
-  left: number;
-  width: number;
-  height: number;
+  locs: string[];        // "Where exactly?" choices
+  locOther: string;      // text when locs includes 'Other'
+  toes: string;          // text when locs includes 'Toes'
+  types: string[];       // "What does the pain feel like?" choices
+  other: string;         // text when types includes 'Other'
+  score: number | null;  // 0–10, optional
+  severity: Severity | null;
 }
 
-export interface SelectedRegion {
-  region: BodyRegion;
-  exactSpot: string | null;
-  painLevel: PainLevel | null;
-  descriptors: PainDescriptor[];
-}
-
-export interface PainContextData {
-  starts: PainStart[];
-  duration: Duration | null;
-  pattern: Pattern | null;
-  dailyImpact: DailyImpact | null;
-}
-
-export interface PainDiagramState {
-  step: 1 | 2 | 3;
-  bodyView: BodyView;
-  selectedRegions: SelectedRegion[];
-  activeRegion: SelectedRegion | null;
-  painContext: PainContextData;
+/** What the diagram hands back when the patient finishes. */
+export interface PainDiagramResult {
+  noPain: boolean;
+  areas: PainArea[];
 }
