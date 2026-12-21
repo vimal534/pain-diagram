@@ -16,6 +16,8 @@ const css = `
 .pd-scroll::-webkit-scrollbar { width: 0; height: 0; }
 .pd-text-input:focus { border-color: ${colors.primary} !important; }
 .pd-slider:has(input:focus-visible) .pd-thumb { outline: 2px solid ${colors.primaryText}; outline-offset: 2px; }
+@keyframes pd-nudge { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+.pd-nudge { animation: pd-nudge .24s ease-in-out; box-shadow: 0 0 0 2px currentColor; }
 @media (prefers-reduced-motion: reduce) {
   .pd-root * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }

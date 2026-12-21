@@ -89,13 +89,15 @@ export default function PainDiagram({ onComplete, onBack, onMenu, step = 7, tota
     return () => document.removeEventListener('pointerdown', outside, true);
   }, []);
 
+  const atLimit = areas.length >= MAX_AREAS;
+  const [nudge, setNudge] = useState(0);
   const counts = { front: areas.filter(a => a.view === 'front').length, back: areas.filter(a => a.view === 'back').length };
 
   const openRegion = (regionId: string) => {
     const i = areaFor(areas, regionId);
     // Marked areas can always be edited; a new one is refused once the limit is reached.
     if (i < 0 && areas.length >= MAX_AREAS) {
-      showToast(LIMIT_MESSAGE, true);
+      setNudge(n => n + 1); // flash the note under the figure
       return;
     }
     if (noPain) {
@@ -119,6 +121,7 @@ export default function PainDiagram({ onComplete, onBack, onMenu, step = 7, tota
     if (!draft) return;
     if (!isComplete(draft)) { setAttempted(true); return; }
     const { isNew, ...rest } = draft;
+    if (isNew && areas.length >= MAX_AREAS) { setDraft(null); showToast(LIMIT_MESSAGE, true); return; }
     const clean = cleanArea(rest);
     setAreas(prev => (isNew ? [...prev, clean] : prev.map(a => (a.id === clean.id ? clean : a))));
     setDraft(null);
@@ -185,14 +188,14 @@ export default function PainDiagram({ onComplete, onBack, onMenu, step = 7, tota
               <span style={{ fontSize: 11, fontWeight: 500, letterSpacing: 1, lineHeight: 1.3, color: colors.textMuted, minWidth: 0 }}>
                 {view === 'front' ? 'YOUR RIGHT' : 'YOUR LEFT'}
               </span>
-              <div role="tablist" aria-label="Body view" style={{ display: 'flex', gap: 2, padding: 3, background: colors.tabTrack, borderRadius: radius.pill }}>
+              <div role="tablist" aria-label="Body view" style={{ display: 'flex', gap: 2, padding: 2, background: colors.tabTrack, borderRadius: radius.pill }}>
                 {(['front', 'back'] as View[]).map(v => {
                   const on = view === v;
                   return (
                     <button key={v} type="button" role="tab" aria-selected={on} tabIndex={on ? 0 : -1}
                       onClick={() => { setView(v); setHint(null); }} onKeyDown={tabKeys}
                       style={{
-                        height: 44, padding: '0 16px', border: 0, borderRadius: 22, background: on ? colors.surface : 'transparent',
+                        height: 34, padding: '0 14px', border: 0, borderRadius: 17, background: on ? colors.surface : 'transparent',
                         boxShadow: on ? shadow.tab : 'none', color: on ? colors.primaryText : colors.textBody, fontSize: 13, fontWeight: 500,
                         cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6,
                       }}>
@@ -213,11 +216,23 @@ export default function PainDiagram({ onComplete, onBack, onMenu, step = 7, tota
             </div>
             <div style={{ flex: 1, minHeight: 'clamp(250px, calc(100cqh - 470px), 330px)', maxHeight: 440, marginTop: 6, position: 'relative' }}>
               <div style={{ position: 'absolute', inset: 0 }}>
-                <BodyFigure view={view} areas={areas} onTap={openRegion} onHint={setHint} />
+                <BodyFigure view={view} areas={areas} locked={atLimit} onTap={openRegion} onHint={setHint} />
               </div>
             </div>
             <div aria-live="polite" style={{ textAlign: 'center', fontSize: 14, color: colors.textBody, minHeight: 20, marginTop: 2 }}>
-              {hintRegion ? hintRegion.label : 'Tap where it hurts'}
+              {hintRegion ? hintRegion.label : atLimit ? (
+                <span key={nudge} className={nudge ? 'pd-nudge' : undefined} style={{
+                  display: 'inline-flex', alignItems: 'flex-start', gap: 8, textAlign: 'left', padding: '8px 12px', borderRadius: radius.card,
+                  background: colors.primarySoft, color: colors.primaryText, fontSize: 13, lineHeight: 1.4,
+                }}>
+                  <svg width="16" height="16" viewBox="0 0 22 22" fill="none" aria-hidden="true" style={{ flex: 'none', marginTop: 1 }}>
+                    <circle cx="11" cy="11" r="8.5" stroke="currentColor" strokeWidth="1.8" />
+                    <path d="M11 10v5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                    <circle cx="11" cy="7" r="1.1" fill="currentColor" />
+                  </svg>
+                  {LIMIT_MESSAGE}
+                </span>
+              ) : 'Tap where it hurts'}
             </div>
           </div>
 
@@ -240,7 +255,7 @@ export default function PainDiagram({ onComplete, onBack, onMenu, step = 7, tota
                 ))}
               </ul>
               <div style={{ textAlign: 'center', fontSize: 14, color: colors.textBody, marginTop: 4 }}>
-                {areas.length >= MAX_AREAS ? LIMIT_MESSAGE : 'Tap the body to add another.'}
+                {atLimit ? `${MAX_AREAS} of ${MAX_AREAS} body parts selected.` : 'Tap the body to add another.'}
               </div>
             </section>
           )}

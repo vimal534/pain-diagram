@@ -20,13 +20,15 @@ function useInputModality() {
 interface Props {
   view: View;
   areas: PainArea[];
+  /** The limit is reached: parts not yet marked fade and can't be added. */
+  locked?: boolean;
   onTap: (regionId: string) => void;
   /** Called with the region under the pointer or keyboard focus, or null. */
   onHint: (regionId: string | null) => void;
 }
 
 /** The tappable body map. Marked areas fill blue and carry their list number. */
-export default function BodyFigure({ view, areas, onTap, onHint }: Props) {
+export default function BodyFigure({ view, areas, locked = false, onTap, onHint }: Props) {
   const [hover, setHover] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
   useInputModality();
@@ -51,19 +53,21 @@ export default function BodyFigure({ view, areas, onTap, onHint }: Props) {
     <svg viewBox={FULL_VIEWBOX} width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style={{ display: 'block' }}>
       {regions.map(r => {
         const idx = areaFor(areas, r.id);
-        const fill = idx >= 0 ? colors.bodySelected : hover === r.id ? colors.bodyHover : colors.bodyBase;
+        const off = locked && idx < 0;
+        const fill = idx >= 0 ? colors.bodySelected : hover === r.id && !off ? colors.bodyHover : colors.bodyBase;
         return (
           <g
             key={r.id}
             role="button"
             tabIndex={0}
             aria-label={r.label + (idx >= 0 ? ', marked as pain area ' + (idx + 1) : '')}
+            aria-disabled={off || undefined}
             fill={fill}
-            style={{ cursor: 'pointer', outline: 'none', transition: 'fill .15s' }}
+            style={{ cursor: off ? 'not-allowed' : 'pointer', outline: 'none', opacity: off ? 0.45 : 1, transition: 'fill .15s, opacity .2s' }}
             onClick={() => onTap(r.id)}
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap(r.id); } }}
             // Hover is for a real mouse; a tap shouldn't leave a hover state behind.
-            onPointerEnter={e => { if (e.pointerType === 'mouse') hint(r.id); }}
+            onPointerEnter={e => { if (e.pointerType === 'mouse' && !off) hint(r.id); }}
             onPointerLeave={e => { if (e.pointerType === 'mouse') hint(null); }}
             // Only keyboard focus shows the outline and name. Focus that comes back after a tapped
             // dialog closes stays invisible.
