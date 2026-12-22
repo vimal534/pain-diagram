@@ -7,13 +7,10 @@ import Checkbox from './Checkbox';
 import DetailDialog, { type Draft } from './DetailDialog';
 import { DeleteAreaDialog, NoPainDialog } from './ConfirmDialogs';
 import { Header, Progress, SavedPanel, UndoToast } from './Chrome';
-import { openPainDiagramPdf } from './pdf';
 import { areaFor, cleanArea, findRegion, isComplete, missingOf, newArea, plural } from './model';
 import { colors, font, radius, shadow } from './tokens';
 
 interface Props {
-  /** Shows "Check the PDF update" on the saved screen, which opens the pain diagram PDF. */
-  showPdf?: boolean;
   /** Called when the patient finishes: their pain areas, or that they have none. */
   onComplete?: (result: PainDiagramResult) => void;
   /** Footer Back button: returns to the previous intake step. */
@@ -46,7 +43,7 @@ const SPACING = {
   '--pd-figure': 'clamp(200px, calc(100cqh - 387px - var(--pd-gap) - 3 * var(--pd-lead) - 2 * var(--pd-foot)), 480px)',
 } as CSSProperties;
 
-export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true, step = 3, totalSteps = 6, nextStepName = 'PHQ-9' }: Props) {
+export default function PainDiagram({ onComplete, onBack, onMenu, step = 3, totalSteps = 6, nextStepName = 'PHQ-9' }: Props) {
   const [areas, setAreas] = useState<PainArea[]>([]);
   const [view, setView] = useState<View>('front');
   const [noPain, setNoPain] = useState(false);
@@ -57,7 +54,6 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
   const [confirmNoPain, setConfirmNoPain] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
-  const [saved, setSaved] = useState<PainDiagramResult | null>(null);
   // Read out by screen readers only: the marked figure and the area list already show the change.
   const [status, setStatus] = useState('');
   // The area just removed and its place in the list, while it can still be put back.
@@ -155,7 +151,6 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
 
   const finish = (result: PainDiagramResult) => {
     setRemoved(null);
-    setSaved(result);
     setDone(true);
     onComplete?.(result);
   };
@@ -327,7 +322,6 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
           text={noPain ? 'You told us you have no pain or injury.' : plural(areas.length, 'pain area recorded.', 'pain areas recorded.')}
           nextStep={`Step ${step + 1} of ${totalSteps} · ${nextStepName}`}
           onBack={() => setDone(false)}
-          onViewPdf={showPdf && saved ? () => openPainDiagramPdf(saved) : undefined}
         />
       )}
     </div>

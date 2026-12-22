@@ -58,25 +58,13 @@ export function UndoToast({ bottom, onUndo, onExpire }: { bottom: number; onUndo
   );
 }
 
-export function SavedPanel({ text, nextStep, onBack, onViewPdf }: {
+export function SavedPanel({ text, nextStep, onBack }: {
   text: string;
   nextStep: string;
   onBack: () => void;
-  /** Builds the PDF and opens it in a new tab; resolves false if that failed. */
-  onViewPdf?: () => Promise<boolean>;
 }) {
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus(); }, []);
-  const viewPdf = async () => {
-    if (!onViewPdf || busy) return;
-    setBusy(true);
-    setFailed(false);
-    const ok = await onViewPdf();
-    setBusy(false);
-    setFailed(!ok);
-  };
   return (
     <div style={{ position: 'absolute', inset: '64px 0 0', zIndex: 10, background: colors.surface, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 32, textAlign: 'center' }}>
       <div style={{ width: 64, height: 64, borderRadius: 32, background: colors.successSoft, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -86,19 +74,8 @@ export function SavedPanel({ text, nextStep, onBack, onViewPdf }: {
       <h2 ref={heading} role="status" tabIndex={-1} style={{ margin: 0, fontSize: 21, fontWeight: 700, outline: 'none' }}>Pain diagram saved</h2>
       <div style={{ fontSize: 15, color: colors.textMuted }}>{text}</div>
       <div style={{ fontSize: 13, color: colors.textMuted, marginTop: 12 }}>{nextStep}</div>
-      {onViewPdf && (
-        <button type="button" className="pd-primary" onClick={viewPdf} aria-disabled={busy}
-          style={{ marginTop: 8, height: 48, padding: '0 20px', minWidth: 240, borderRadius: radius.control, border: 0, background: colors.primary, color: '#fff', fontSize: 16, fontWeight: 500, cursor: busy ? 'progress' : 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M5 2.5h6.5L16 7v10.5H5z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-            <path d="M11.5 2.5V7H16" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-          </svg>
-          {busy ? 'Preparing the PDF…' : 'Check the PDF update'}
-        </button>
-      )}
-      {failed && <div role="alert" style={{ fontSize: 14, color: colors.error }}>The PDF couldn't be created. Try again.</div>}
       <button type="button" onClick={onBack}
-        style={{ height: 48, padding: '0 20px', minWidth: 240, borderRadius: radius.control, border: `1.5px solid ${colors.primary}`, background: colors.surface, color: colors.primaryText, fontSize: 16, fontWeight: 500, cursor: 'pointer' }}>
+        style={{ marginTop: 8, height: 48, padding: '0 20px', minWidth: 240, borderRadius: radius.control, border: `1.5px solid ${colors.primary}`, background: colors.surface, color: colors.primaryText, fontSize: 16, fontWeight: 500, cursor: 'pointer' }}>
         Back to pain diagram
       </button>
     </div>
