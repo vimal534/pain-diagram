@@ -12,6 +12,9 @@ const css = `
 .pd-icon-danger:hover { background: ${colors.errorSoft} !important; color: ${colors.error} !important; }
 .pd-danger:hover { background: ${colors.errorHover} !important; }
 .pd-neutral:hover { background: ${colors.surfaceMutedHover} !important; }
+.pd-hit { position: relative; }
+/* Extends a control's touch area to 44px without drawing it larger. */
+.pd-hit::after { content: ''; position: absolute; inset: var(--pd-hit, -2px); }
 .pd-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pd-scroll { scrollbar-width: none; -ms-overflow-style: none; }
 .pd-scroll::-webkit-scrollbar { width: 0; height: 0; }

@@ -7,15 +7,14 @@ import Checkbox from './Checkbox';
 import DetailDialog, { type Draft } from './DetailDialog';
 import { DeleteAreaDialog, NoPainDialog } from './ConfirmDialogs';
 import { Header, Progress, SavedPanel, UndoToast } from './Chrome';
-import { openPainDiagramPdf } from './pdf';
 import { areaFor, cleanArea, findRegion, isComplete, missingOf, newArea, plural } from './model';
 import { colors, font, radius, shadow } from './tokens';
 
 interface Props {
-  /** Shows "Check the PDF update" on the saved screen, which opens the pain diagram PDF. */
-  showPdf?: boolean;
   /** Called when the patient finishes: their pain areas, or that they have none. */
   onComplete?: (result: PainDiagramResult) => void;
+  /** Called with the current answers at the start and whenever a pain area or the no-pain choice changes. */
+  onChange?: (result: PainDiagramResult) => void;
   /** Footer Back button: returns to the previous intake step. */
   onBack?: () => void;
   /** Header Menu button. */
@@ -38,15 +37,15 @@ export type { PainReport, PainReportCard, PainReportImages, PainReportPayload } 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 // Spacing tightens on short screens, and the figure takes whatever height is left, so the first screen fits
-// without scrolling. 387px is everything else on it: header, title, progress, question, tabs, hint, no-pain choice, buttons.
+// without scrolling. 398px is everything else on it: header, title, progress, question, tabs, hint, no-pain choice, buttons.
 const SPACING = {
   '--pd-gap': 'clamp(12px, calc(100cqh - 780px), 20px)',
   '--pd-lead': 'clamp(10px, calc(100cqh - 720px), 16px)',
   '--pd-foot': 'clamp(12px, calc(100cqh - 720px), 22px)',
-  '--pd-figure': 'clamp(200px, calc(100cqh - 387px - var(--pd-gap) - 3 * var(--pd-lead) - 2 * var(--pd-foot)), 480px)',
+  '--pd-figure': 'clamp(200px, calc(100cqh - 398px - var(--pd-gap) - 3 * var(--pd-lead) - 2 * var(--pd-foot)), 480px)',
 } as CSSProperties;
 
-export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true, step = 3, totalSteps = 6, nextStepName = 'PHQ-9' }: Props) {
+export default function PainDiagram({ onComplete, onChange, onBack, onMenu, step = 3, totalSteps = 6, nextStepName = 'Payment' }: Props) {
   const [areas, setAreas] = useState<PainArea[]>([]);
   const [view, setView] = useState<View>('front');
   const [noPain, setNoPain] = useState(false);
@@ -57,7 +56,6 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
   const [confirmNoPain, setConfirmNoPain] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
-  const [saved, setSaved] = useState<PainDiagramResult | null>(null);
   // Read out by screen readers only: the marked figure and the area list already show the change.
   const [status, setStatus] = useState('');
   // The area just removed and its place in the list, while it can still be put back.
@@ -81,6 +79,10 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
     document.addEventListener('pointerdown', outside, true);
     return () => document.removeEventListener('pointerdown', outside, true);
   }, []);
+
+  const change = useRef(onChange);
+  change.current = onChange;
+  useEffect(() => { change.current?.({ noPain, areas }); }, [noPain, areas]);
 
   const atLimit = areas.length >= MAX_AREAS;
   // Counts refused taps on a new area. The warning shows after the first and goes once an area is removed.
@@ -155,7 +157,6 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
 
   const finish = (result: PainDiagramResult) => {
     setRemoved(null);
-    setSaved(result);
     setDone(true);
     onComplete?.(result);
   };
@@ -190,16 +191,16 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
 
       <main style={{ flex: 1, minHeight: 0, position: 'relative', display: 'flex', flexDirection: 'column' }}>
         <div className="pd-scroll"
-          style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', padding: 'var(--pd-lead) 16px 14px' }}>
+          style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', padding: 'var(--pd-lead) 20px 16px' }}>
           <h1 style={{ flex: 'none', margin: 0, fontSize: 22, lineHeight: '26px', fontWeight: 700, color: colors.primaryText }}>Pain diagram</h1>
           <Progress step={step} total={totalSteps} next={nextStepName} />
 
-          <h2 style={{ flex: 'none', margin: '0 4px', paddingTop: 'var(--pd-gap)', fontSize: 16, lineHeight: '20px', fontWeight: 700 }}>Where do you have pain or an injury?</h2>
-          <p style={{ flex: 'none', margin: '2px 4px var(--pd-lead)', fontSize: 13, lineHeight: '18px', color: colors.textMuted }}>{LIMIT_HELP}</p>
+          <h2 style={{ flex: 'none', margin: 0, paddingTop: 'var(--pd-gap)', fontSize: 16, lineHeight: '20px', fontWeight: 700 }}>Where do you have pain or an injury?</h2>
+          <p style={{ flex: 'none', margin: '2px 0 var(--pd-lead)', fontSize: 13, lineHeight: '18px', color: colors.textMuted }}>{LIMIT_HELP}</p>
 
           <div style={{
             border: `1px solid ${colors.borderCard}`, borderRadius: radius.panel, background: colors.surfaceSubtle, padding: '12px 12px 10px',
-            margin: '0 4px', flex: 'none', display: 'flex', flexDirection: 'column',
+            flex: 'none', display: 'flex', flexDirection: 'column',
           }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: 8 }}>
               <span style={{ fontSize: 10, fontWeight: 500, letterSpacing: 0.4, lineHeight: 1.3, color: colors.textMuted, minWidth: 0 }}>
@@ -209,13 +210,13 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
                 {(['front', 'back'] as View[]).map(v => {
                   const on = view === v;
                   return (
-                    <button key={v} type="button" role="tab" aria-selected={on} tabIndex={on ? 0 : -1}
+                    <button key={v} type="button" role="tab" className="pd-hit" aria-selected={on} tabIndex={on ? 0 : -1}
                       onClick={() => { setView(v); setHint(null); }} onKeyDown={tabKeys}
                       style={{
-                        height: 34, padding: '0 12px', border: 0, borderRadius: 17, background: on ? colors.surface : 'transparent',
+                        '--pd-hit': '-3px 0', height: 38, padding: '0 12px', border: 0, borderRadius: 19, background: on ? colors.surface : 'transparent',
                         boxShadow: on ? shadow.tab : 'none', color: on ? colors.primaryText : colors.text, fontSize: 14, fontWeight: on ? 500 : 400,
                         cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6,
-                      }}>
+                      } as CSSProperties}>
                       {v === 'front' ? 'Front' : 'Back'}
                       <span aria-label={`, ${plural(counts[v], 'area', 'areas')}`} style={{
                         minWidth: 18, height: 18, padding: '0 5px', borderRadius: 9, background: on ? colors.primary : colors.countBadge,
@@ -252,13 +253,13 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
 
           {areas.length === 0 && (
             <Checkbox checked={noPain} boxSize={20} onToggle={() => { setNoPain(n => !n); setError(''); setRemoved(null); }}
-              style={{ flex: 'none', minHeight: 46, gap: 12, borderRadius: radius.control, margin: '12px 4px 0', padding: '8px 14px', borderColor: noPain ? colors.primary : colors.borderCard }}>
+              style={{ flex: 'none', minHeight: 48, gap: 12, borderRadius: radius.control, margin: '12px 0 0', padding: '8px 14px', borderColor: noPain ? colors.primary : colors.borderCard }}>
               <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.3 }}>I don't have any pain or injury</span>
             </Checkbox>
           )}
 
           {areas.length > 0 && (
-            <section aria-labelledby="pd-areas-title" style={{ flex: 'none', margin: '20px 4px 0', display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <section aria-labelledby="pd-areas-title" style={{ flex: 'none', margin: '24px 0 0', display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                 <h3 id="pd-areas-title" style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>Your Pain Areas</h3>
                 <span style={{ fontSize: 13, color: colors.textMuted }}>{plural(areas.length, 'area', 'areas')}</span>
@@ -275,7 +276,7 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
           )}
         </div>
         {/* With no areas left, it sits above the no-pain choice instead of covering it. */}
-        {removed && <UndoToast key={removed.area.id} bottom={areas.length ? 6 : 78} onUndo={undoRemove} onExpire={() => setRemoved(null)} />}
+        {removed && <UndoToast key={removed.area.id} bottom={areas.length ? 6 : 82} onUndo={undoRemove} onExpire={() => setRemoved(null)} />}
       </main>
 
       <footer style={{ flex: 'none', padding: 'var(--pd-foot) 20px calc(var(--pd-foot) + 1px)', background: colors.surface, boxShadow: shadow.footer }}>
@@ -288,10 +289,10 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
             {error}
           </div>
         )}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'clamp(12px, 15cqw, 60px)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'clamp(12px, 5cqw, 20px)' }}>
           <button type="button" onClick={onBack}
             style={{
-              height: 45, borderRadius: radius.control, border: `1px solid ${colors.primary}`, background: colors.surface, color: colors.primaryText,
+              height: 48, borderRadius: radius.control, border: `1px solid ${colors.primary}`, background: colors.surface, color: colors.primaryText,
               fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, cursor: 'pointer',
             }}>
             <svg width="16" height="14" viewBox="0 0 16 14" overflow="visible" aria-hidden="true"><path d="M15 7H2M7 1L1 7l6 6" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -299,7 +300,7 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
           </button>
           <button type="button" className="pd-primary" onClick={onContinue}
             style={{
-              height: 45, borderRadius: radius.control, border: 0, background: colors.primary, color: '#fff', fontSize: 16, fontWeight: 700,
+              height: 48, borderRadius: radius.control, border: 0, background: colors.primary, color: '#fff', fontSize: 16, fontWeight: 700,
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, cursor: 'pointer',
             }}>
             Continue
@@ -326,7 +327,6 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
         <SavedPanel
           text={noPain ? 'You told us you have no pain or injury.' : plural(areas.length, 'pain area recorded.', 'pain areas recorded.')}
           onBack={() => setDone(false)}
-          onViewPdf={showPdf && saved ? () => openPainDiagramPdf(saved) : undefined}
         />
       )}
     </div>

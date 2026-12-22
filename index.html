@@ -39,6 +39,12 @@
         }
         .screen { border-radius: 34px; padding-bottom: 0; }
       }
+
+      /* Outside the phone frame, so only where the page is wide enough to hold both. */
+      .view-pdf { display: none; }
+      @media (min-width: 800px) and (min-height: 600px) {
+        .view-pdf { position: fixed; right: 24px; bottom: 24px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: 160px; }
+      }
     </style>
   </head>
   <body>

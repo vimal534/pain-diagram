@@ -19,7 +19,7 @@ interface Props {
 }
 
 /** A large checkbox button, as used for "Where exactly?", pain types and the no-pain option. */
-export default function Checkbox({ checked, invalid, onToggle, children, boxSize = 16, style }: Props) {
+export default function Checkbox({ checked, invalid, onToggle, children, boxSize = 18, style }: Props) {
   return (
     <button
       type="button"
@@ -27,7 +27,7 @@ export default function Checkbox({ checked, invalid, onToggle, children, boxSize
       aria-checked={checked}
       onClick={onToggle}
       style={{
-        minHeight: 40, display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px',
+        minHeight: 48, display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px',
         borderRadius: radius.field, textAlign: 'left', cursor: 'pointer', fontSize: 14, lineHeight: 1.25, color: colors.text,
         border: `1px solid ${checked ? colors.primary : invalid ? colors.errorBorder : colors.borderControl}`,
         background: checked ? colors.primarySoft : colors.surface,
@@ -41,7 +41,7 @@ export default function Checkbox({ checked, invalid, onToggle, children, boxSize
           border: `1.5px solid ${checked ? colors.primary : colors.checkboxOff}`, background: checked ? colors.primary : colors.surface,
         }}
       >
-        {checked && <CheckMark size={boxSize === 20 ? 11 : 9} />}
+        {checked && <CheckMark size={boxSize === 20 ? 11 : 10} />}
       </span>
       {children}
     </button>

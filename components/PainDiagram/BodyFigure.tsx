@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import type { PainArea, View } from '../../types/pain';
 import { REGIONS, areaFor, badgesFor, findRegion } from './model';
 import { colors, font } from './tokens';
@@ -17,6 +17,30 @@ function useInputModality() {
     document.addEventListener('keydown', e => { if (!e.metaKey && !e.altKey && !e.ctrlKey) usingKeyboard = true; }, true);
     document.addEventListener('pointerdown', () => { usingKeyboard = false; }, true);
   }, []);
+}
+
+// How far outside a body part a tap still counts, in screen pixels. Hands and feet are only
+// about 16px wide on small phones; a tap beside them goes to the nearest part.
+const NEAR = 20;
+
+/** The body part closest to a point that missed the figure, or null when none is near. */
+function nearestRegion(svg: SVGSVGElement, clientX: number, clientY: number): string | null {
+  let best: string | null = null;
+  let min = NEAR;
+  svg.querySelectorAll<SVGGElement>('g[data-region]').forEach(g => {
+    const m = g.getScreenCTM();
+    if (!m) return;
+    g.querySelectorAll('path').forEach(p => {
+      const len = p.getTotalLength();
+      const steps = Math.max(24, Math.ceil(len / 16));
+      for (let i = 0; i <= steps; i++) {
+        const q = p.getPointAtLength((len * i) / steps).matrixTransform(m);
+        const d = Math.hypot(q.x - clientX, q.y - clientY);
+        if (d < min) { min = d; best = g.dataset.region!; }
+      }
+    });
+  });
+  return best;
 }
 
 interface Props {
@@ -38,12 +62,17 @@ export default function BodyFigure({ view, areas, locked = false, onTap, onHint 
   const hint = (id: string | null) => { setHover(id); onHint(id); };
 
   const regions = REGIONS[view];
+  const onMiss = (e: MouseEvent<SVGSVGElement>) => {
+    if (e.target !== e.currentTarget) return;
+    const id = nearestRegion(e.currentTarget, e.clientX, e.clientY);
+    if (id) onTap(id);
+  };
   const focusRegion = focusId ? findRegion(focusId) : null;
 
   const badges = badgesFor(view, areas);
 
   return (
-    <svg viewBox={SCREEN_VIEWBOX} width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style={{ display: 'block' }}>
+    <svg onClick={onMiss} viewBox={SCREEN_VIEWBOX} width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style={{ display: 'block' }}>
       {regions.map(r => {
         const idx = areaFor(areas, r.id);
         const off = locked && idx < 0;
@@ -51,6 +80,7 @@ export default function BodyFigure({ view, areas, locked = false, onTap, onHint 
         return (
           <g
             key={r.id}
+            data-region={r.id}
             role="button"
             tabIndex={0}
             aria-label={r.label + (idx >= 0 ? ', marked as pain area ' + (idx + 1) : '')}

@@ -3,6 +3,7 @@ import PainDiagram from '../components/PainDiagram';
 import { painReportPayload } from '../components/PainDiagram/report';
 import type { PainDiagramResult } from '../types/pain';
 import AccountMenu from './AccountMenu';
+import ViewPdfButton from './ViewPdfButton';
 import PdfPreview, { SAMPLES } from './PdfPreview';
 
 const params = new URLSearchParams(window.location.search);
@@ -13,6 +14,7 @@ const qa = params.has('qa');
 
 export default function App() {
   const [preview, setPreview] = useState<PainDiagramResult | null>(sample);
+  const [current, setCurrent] = useState<PainDiagramResult>({ noPain: false, areas: [] });
   const [email, setEmail] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -28,6 +30,7 @@ export default function App() {
     <div className="pd-root" style={{ position: 'relative', height: '100%' }}>
       <PainDiagram
         onMenu={() => { if (email) setMenuOpen(true); }}
+        onChange={setCurrent}
         onComplete={async result => {
           // What the intake app sends to the PDF generator: report text, PNG figures and raw answers.
           const payload = await painReportPayload(result);
@@ -39,6 +42,7 @@ export default function App() {
         }}
       />
       {menuOpen && <AccountMenu email={email} onClose={() => setMenuOpen(false)} />}
+      {!preview && <ViewPdfButton result={current} />}
       {preview && <PdfPreview result={preview} onClose={sample ? undefined : () => setPreview(null)} />}
     </div>
   );

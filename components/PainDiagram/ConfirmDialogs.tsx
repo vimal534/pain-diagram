@@ -16,13 +16,13 @@ export function DeleteAreaDialog({ label, onCancel, onDelete }: { label: string;
         </button>
       </div>
       <p style={{ margin: 0, fontSize: 14, lineHeight: 1.45, color: colors.textMuted }}>“{label}” will be removed.</p>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 16 }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 20 }}>
         <button type="button" onClick={onCancel}
-          style={{ height: 44, padding: '0 20px', borderRadius: radius.control, border: `1px solid ${colors.borderControl}`, background: colors.surface, color: colors.text, fontSize: 15, fontWeight: 500, cursor: 'pointer' }}>
+          style={{ height: 48, padding: '0 20px', borderRadius: radius.control, border: `1px solid ${colors.borderControl}`, background: colors.surface, color: colors.text, fontSize: 15, fontWeight: 500, cursor: 'pointer' }}>
           Cancel
         </button>
         <button type="button" className="pd-danger" onClick={onDelete}
-          style={{ height: 44, padding: '0 22px', borderRadius: radius.control, border: 0, background: colors.error, color: '#fff', fontSize: 15, fontWeight: 500, cursor: 'pointer' }}>
+          style={{ height: 48, padding: '0 22px', borderRadius: radius.control, border: 0, background: colors.error, color: '#fff', fontSize: 15, fontWeight: 500, cursor: 'pointer' }}>
           Delete
         </button>
       </div>
@@ -40,7 +40,7 @@ export function NoPainDialog({ onConfirm, onCancel }: { onConfirm: () => void; o
       <p style={{ margin: 0, fontSize: 14, lineHeight: 1.45, color: colors.textMuted }}>
         You’ve selected that you have no pain or injury. Confirm to continue to the next step.
       </p>
-      <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 10, marginTop: 14 }}>
+      <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 12, marginTop: 16 }}>
         <button type="button" className="pd-primary" onClick={onConfirm}
           style={{ height: 50, borderRadius: radius.control, border: 0, background: colors.primary, color: '#fff', fontSize: 16, fontWeight: 500, cursor: 'pointer' }}>
           Yes, I want to proceed
