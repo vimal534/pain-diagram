@@ -10,6 +10,9 @@ const settings = (): AuthEnv => ({
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
   SESSION_SECRET: process.env.SESSION_SECRET,
   ALLOWED_DOMAIN: process.env.ALLOWED_DOMAIN,
+  RESEND_API_KEY: process.env.RESEND_API_KEY,
+  EMAIL_FROM: process.env.EMAIL_FROM,
+  ALLOWED_EMAILS: process.env.ALLOWED_EMAILS,
 });
 
 export default async function middleware(request: Request): Promise<Response> {

@@ -12,7 +12,12 @@ function signIn(mode: string): Plugin {
         try {
           const headers = new Headers();
           for (const [k, v] of Object.entries(req.headers)) if (v) headers.set(k, Array.isArray(v) ? v.join(', ') : v);
-          const reply = await guard(new Request(`http://${req.headers.host}${req.url}`, { method: req.method, headers }), env);
+          let body: string | undefined;
+          if (req.method === 'POST' && req.url?.startsWith('/api/auth/')) {
+            body = '';
+            for await (const chunk of req) body += chunk;
+          }
+          const reply = await guard(new Request(`http://${req.headers.host}${req.url}`, { method: req.method, headers, body }), env);
           if (!reply) return nextStep();
           res.statusCode = reply.status;
           reply.headers.forEach((v, k) => { if (k !== 'set-cookie') res.setHeader(k, v); });
