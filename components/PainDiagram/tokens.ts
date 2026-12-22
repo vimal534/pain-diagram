@@ -32,31 +32,34 @@ export const colors = {
   errorBorder: '#E4B4AE',
   errorSoft: '#FDECEA',
 
+  warning: '#B45309',           // icon on the selection limit warning
+  warningSoft: '#FFF6E0',
+
   bodyBase: '#DEDEE3',
   bodyHover: '#C9CBD5',
   bodySelected: '#548FF0',      // marked area
 
   toast: '#1F2130',
-  toastIcon: '#7CC4A4',
+  toastLink: '#7CC4F5',
   countBadge: '#D5D7DD',
   scrim: 'rgba(22, 24, 40, 0.45)',
   sliderTrack: '#E9E9EB',
   progressTrack: '#EDEFF5',
   stepNext: '#475569',
   grabber: '#D5D7DD',
+  thumbBorder: '#D4D6DC',
 };
 
 export const severityColor = { Mild: '#109E5C', Moderate: '#F9C77A', Severe: '#D92D20' } as const;
 
-export const radius = { control: 8, card: 8, panel: 8, dialog: 16, frame: 44, screen: 34, pill: 25 };
+export const radius = { control: 8, field: 6, card: 8, panel: 8, toast: 8, dialog: 16, frame: 44, screen: 34, pill: 25 };
 
 export const shadow = {
   frame: '0 30px 60px -20px rgba(20, 22, 40, 0.35)',
   tab: '0 1px 2px rgba(20, 22, 40, 0.15)',
   footer: '0 -6px 16px -10px rgba(20, 22, 40, 0.18)',
   dialog: '0 20px 40px rgba(0, 0, 0, 0.2)',
-  toast: '0 10px 24px rgba(0, 0, 0, 0.2)',
-  floating: '0 4px 12px rgba(20, 22, 40, 0.12)',
+  toast: '0 6px 16px rgba(0, 0, 0, 0.18)',
   thumb: '0 1px 4px rgba(20, 22, 40, 0.3)',
 };
 

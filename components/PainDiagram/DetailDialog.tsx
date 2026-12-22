@@ -34,7 +34,7 @@ function TextField({ value, onChange, label, placeholder }: { value: string; onC
       placeholder={placeholder}
       aria-label={label}
       style={{
-        height: 48, width: '100%', borderRadius: radius.control, border: `1.5px solid ${colors.borderInput}`, padding: '0 14px',
+        height: 48, width: '100%', borderRadius: radius.field, border: `1.5px solid ${colors.borderInput}`, padding: '0 14px',
         fontSize: 16, fontFamily: 'inherit', color: colors.text, outline: 'none', background: colors.surface,
       }}
     />
@@ -43,7 +43,7 @@ function TextField({ value, onChange, label, placeholder }: { value: string; onC
 
 function SectionTitle({ title, multiple }: { title: string; multiple?: boolean }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', lineHeight: '18px' }}>
       <span style={{ fontSize: 14, fontWeight: 700 }}>
         {title} <span aria-hidden="true" style={{ color: severityColor.Severe }}>*</span>
       </span>
@@ -95,7 +95,7 @@ export default function DetailDialog({ draft: d, attempted, onChange, onSave, on
       panelStyle={{ maxHeight: '100%', borderRadius: `${radius.dialog}px ${radius.dialog}px 0 0`, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       <div aria-hidden="true" style={{ position: 'absolute', top: 8, left: '50%', width: 42, height: 4, marginLeft: -21, borderRadius: 2, background: colors.grabber }} />
       <div style={{ flex: 'none', display: 'flex', gap: 12, alignItems: 'center', padding: '26px 16px 14px', borderBottom: `1px solid ${colors.divider}` }}>
-        <div style={{ width: 28, height: 52, padding: 3, flex: 'none', border: `1px solid ${colors.borderControl}`, borderRadius: 5, background: colors.surface }}>
+        <div style={{ width: 28, height: 52, padding: 2, flex: 'none', border: `1px solid ${colors.borderControl}`, borderRadius: 6, background: colors.surface }}>
           <RegionThumbnail regionId={d.id} />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -129,19 +129,19 @@ export default function DetailDialog({ draft: d, attempted, onChange, onSave, on
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <SectionTitle title="How bad is the pain right now?" />
-          <div aria-live="polite" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 8, height: 24, lineHeight: '24px', fontSize: 14 }}>
+          <div aria-live="polite" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 8, height: 24, lineHeight: '24px', marginTop: 1, fontSize: 14 }}>
             {hasScore ? (
               <><span style={{ fontSize: 18, fontWeight: 700 }}>{d.score}</span><span>{d.severity}</span></>
             ) : (
               <span style={{ fontSize: 13, color: colors.textMuted }}>Move the slider</span>
             )}
           </div>
-          <div className="pd-slider" style={{ position: 'relative', height: 32 }}>
+          <div className="pd-slider" style={{ position: 'relative', height: 32, marginTop: -6 }}>
             <div style={{ position: 'absolute', left: 0, right: 0, top: 12, height: 8, borderRadius: 4, background: colors.sliderTrack }} />
             {hasScore && (
               <div style={{ position: 'absolute', left: 0, top: 12, height: 8, borderRadius: 4, width: `calc(${thumbLeft} + ${THUMB / 2}px)`, background: severityColor[d.severity!], transition: 'background .15s' }} />
             )}
-            <div className="pd-thumb" style={{ position: 'absolute', top: 3, left: thumbLeft, width: THUMB, height: THUMB, borderRadius: THUMB / 2, background: colors.surface, boxShadow: shadow.thumb, pointerEvents: 'none' }} />
+            <div className="pd-thumb" style={{ position: 'absolute', top: 3, left: thumbLeft, width: THUMB, height: THUMB, borderRadius: THUMB / 2, background: colors.surface, border: `1px solid ${colors.thumbBorder}`, boxShadow: shadow.thumb, pointerEvents: 'none' }} />
             <input
               type="range" min={1} max={10} step={1}
               value={d.score ?? 1}
@@ -154,7 +154,7 @@ export default function DetailDialog({ draft: d, attempted, onChange, onSave, on
               style={{ position: 'absolute', inset: 0, width: '100%', height: 32, margin: 0, opacity: 0, cursor: 'pointer' }}
             />
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, lineHeight: '16px', marginTop: -6, color: colors.textMuted }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, lineHeight: '18px', marginTop: -11, color: colors.textMuted }}>
             <span>1 · Mild</span><span>10 · Worst possible</span>
           </div>
           {attempted && miss.includes('pain level') && <FieldError>Move the slider to rate the pain.</FieldError>}
@@ -179,11 +179,11 @@ export default function DetailDialog({ draft: d, attempted, onChange, onSave, on
 
       <div style={{ flex: 'none', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, padding: '12px 16px', borderTop: `1px solid ${colors.divider}` }}>
         <button type="button" onClick={onCancel}
-          style={{ height: 46, borderRadius: radius.control, border: `1.5px solid ${colors.borderControl}`, background: colors.surface, color: colors.text, fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
+          style={{ height: 46, borderRadius: radius.field, border: `1.5px solid ${colors.borderControl}`, background: colors.surface, color: colors.text, fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
           Cancel
         </button>
         <button type="button" className="pd-primary" onClick={save} aria-disabled={!complete}
-          style={{ height: 46, borderRadius: radius.control, border: 0, background: complete ? colors.primary : colors.primaryDisabled, color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
+          style={{ height: 46, borderRadius: radius.field, border: 0, background: complete ? colors.primary : colors.primaryDisabled, color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
           {d.isNew ? 'Add pain area' : 'Save changes'}
         </button>
       </div>

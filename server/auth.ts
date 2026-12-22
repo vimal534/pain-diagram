@@ -18,7 +18,7 @@ const SESSION_SECONDS = 8 * 60 * 60;
 const PENDING_SECONDS = 10 * 60;
 const CALLBACK = '/api/auth/callback';
 // The only file served without a login: the sign-in page shows it.
-const PUBLIC_PATHS = new Set(['/healthpro-logo.png']);
+const PUBLIC_PATHS = new Set(['/yosi-logo.svg']);
 
 const now = () => Math.floor(Date.now() / 1000);
 

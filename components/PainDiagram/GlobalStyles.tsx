@@ -12,6 +12,7 @@ const css = `
 .pd-icon-danger:hover { background: ${colors.errorSoft} !important; color: ${colors.error} !important; }
 .pd-danger:hover { background: ${colors.errorHover} !important; }
 .pd-neutral:hover { background: ${colors.surfaceMutedHover} !important; }
+.pd-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pd-scroll { scrollbar-width: none; -ms-overflow-style: none; }
 .pd-scroll::-webkit-scrollbar { width: 0; height: 0; }
 .pd-text-input:focus { border-color: ${colors.primary} !important; }
@@ -20,10 +21,13 @@ const css = `
 .pd-slider input { -webkit-appearance: none; appearance: none; }
 .pd-slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; }
 .pd-slider input::-moz-range-thumb { width: 26px; height: 26px; border: 0; }
+.pd-toast { animation: pd-toast .18s ease-out; }
+.pd-toast button:focus-visible { outline-color: #fff !important; outline-offset: -4px !important; }
+@keyframes pd-toast { from { opacity: 0; } }
 .pd-sheet { animation: pd-sheet .22s ease-out; }
 @keyframes pd-sheet { from { transform: translateY(100%); } }
 @keyframes pd-nudge { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
-.pd-nudge { animation: pd-nudge .24s ease-in-out; box-shadow: 0 0 0 1px rgba(5, 165, 101, 0.45); }
+.pd-nudge { animation: pd-nudge .24s ease-in-out; }
 @media (prefers-reduced-motion: reduce) {
   .pd-root * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }

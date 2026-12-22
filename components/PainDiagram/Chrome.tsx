@@ -18,7 +18,7 @@ export function Header({ onMenu }: { onMenu?: () => void }) {
 export function Progress({ step, total, next }: { step: number; total: number; next?: string }) {
   return (
     <>
-      <div style={{ flex: 'none', display: 'flex', justifyContent: 'space-between', marginTop: 16, fontSize: 14, lineHeight: '20px' }}>
+      <div style={{ flex: 'none', display: 'flex', justifyContent: 'space-between', marginTop: 'var(--pd-lead)', fontSize: 14, lineHeight: '20px' }}>
         <span style={{ color: colors.primaryText }}>Step: {step} of {total}</span>
         {next && <span style={{ color: colors.stepNext }}>Next: {next}</span>}
       </div>
@@ -30,30 +30,30 @@ export function Progress({ step, total, next }: { step: number; total: number; n
   );
 }
 
-export function Toast({ message, info = false }: { message: string; info?: boolean }) {
+const UNDO_MS = 8000;
+
+/** "Area removed · Undo", shown for a few seconds after a pain area is removed. Stays while hovered or focused. */
+export function UndoToast({ bottom, onUndo, onExpire }: { bottom: number; onUndo: () => void; onExpire: () => void }) {
+  const [held, setHeld] = useState(false);
+  const expire = useRef(onExpire);
+  expire.current = onExpire;
+  useEffect(() => {
+    if (held) return;
+    const t = setTimeout(() => expire.current(), UNDO_MS);
+    return () => clearTimeout(t);
+  }, [held]);
+
   return (
-    <div role="status" style={{
-      position: 'absolute', left: 16, right: 16, bottom: 100, zIndex: 15, background: colors.toast, color: '#fff', borderRadius: radius.card,
-      padding: '6px 6px 6px 16px', display: 'flex', alignItems: 'center', gap: 8, boxShadow: shadow.toast, minHeight: 48,
-    }}>
-      <span style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 15, padding: '6px 0' }}>
-        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" style={{ flex: 'none' }} aria-hidden="true">
-          {info ? (
-            // An "i" in a circle: the request was not done, but nothing is wrong.
-            <>
-              <circle cx="11" cy="11" r="8.5" stroke={colors.toastIcon} strokeWidth="1.8" />
-              <path d="M11 10v5" stroke={colors.toastIcon} strokeWidth="1.8" strokeLinecap="round" />
-              <circle cx="11" cy="7" r="1.1" fill={colors.toastIcon} />
-            </>
-          ) : (
-            <>
-              <path d="M19.5 10.2V11a8.5 8.5 0 1 1-5-7.75" stroke={colors.toastIcon} strokeWidth="1.8" strokeLinecap="round" />
-              <path d="M19.5 4.2L11 12.7l-2.6-2.6" stroke={colors.toastIcon} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </>
-          )}
-        </svg>
-        {message}
-      </span>
+    <div className="pd-toast" onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}
+      style={{
+        position: 'absolute', left: '50%', bottom, transform: 'translateX(-50%)', zIndex: 5, height: 39, paddingLeft: 14, borderRadius: radius.toast,
+        background: colors.toast, color: '#fff', boxShadow: shadow.toast, display: 'flex', alignItems: 'center', fontSize: 14, whiteSpace: 'nowrap',
+      }}>
+      <span aria-hidden="true">Area removed ·</span>
+      <button type="button" onClick={onUndo} aria-label="Undo removing the area"
+        style={{ height: 39, padding: '0 14px 0 4px', border: 0, background: 'none', color: colors.toastLink, fontSize: 14, fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 2, cursor: 'pointer' }}>
+        Undo
+      </button>
     </div>
   );
 }

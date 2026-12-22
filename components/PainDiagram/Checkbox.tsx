@@ -27,8 +27,8 @@ export default function Checkbox({ checked, invalid, onToggle, children, boxSize
       aria-checked={checked}
       onClick={onToggle}
       style={{
-        minHeight: 40, display: 'flex', alignItems: 'center', gap: 10, padding: '6px 10px',
-        borderRadius: radius.control, textAlign: 'left', cursor: 'pointer', fontSize: 14, lineHeight: 1.25, color: colors.text,
+        minHeight: 40, display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px',
+        borderRadius: radius.field, textAlign: 'left', cursor: 'pointer', fontSize: 14, lineHeight: 1.25, color: colors.text,
         border: `1px solid ${checked ? colors.primary : invalid ? colors.errorBorder : colors.borderControl}`,
         background: checked ? colors.primarySoft : colors.surface,
         ...style,
@@ -37,7 +37,7 @@ export default function Checkbox({ checked, invalid, onToggle, children, boxSize
       <span
         aria-hidden="true"
         style={{
-          width: boxSize, height: boxSize, flex: 'none', borderRadius: 3, display: 'flex', alignItems: 'center', justifyContent: 'center',
+          width: boxSize, height: boxSize, flex: 'none', borderRadius: boxSize === 20 ? 4 : 3, display: 'flex', alignItems: 'center', justifyContent: 'center',
           border: `1.5px solid ${checked ? colors.primary : colors.checkboxOff}`, background: checked ? colors.primary : colors.surface,
         }}
       >

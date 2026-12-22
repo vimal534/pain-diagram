@@ -39,7 +39,7 @@ test('signed out: pages show sign-in, files and data are refused', async () => {
   assert.equal(res.status, 401);
   assert.match(await res.text(), /Continue with Google/);
   for (const p of ['/assets/index.js', '/api/auth/me', '/anything']) assert.equal((await get(p, { accept: '*/*' })).status, 401);
-  assert.equal(await get('/healthpro-logo.png'), null);
+  assert.equal(await get('/yosi-logo.svg'), null);
 });
 
 test('a yosicare.com account gets in and returns to the page it asked for', async () => {
