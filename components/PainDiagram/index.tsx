@@ -325,7 +325,6 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
       {done && (
         <SavedPanel
           text={noPain ? 'You told us you have no pain or injury.' : plural(areas.length, 'pain area recorded.', 'pain areas recorded.')}
-          nextStep={`Step ${step + 1} of ${totalSteps} · ${nextStepName}`}
           onBack={() => setDone(false)}
           onViewPdf={showPdf && saved ? () => openPainDiagramPdf(saved) : undefined}
         />

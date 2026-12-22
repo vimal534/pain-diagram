@@ -58,9 +58,8 @@ export function UndoToast({ bottom, onUndo, onExpire }: { bottom: number; onUndo
   );
 }
 
-export function SavedPanel({ text, nextStep, onBack, onViewPdf }: {
+export function SavedPanel({ text, onBack, onViewPdf }: {
   text: string;
-  nextStep: string;
   onBack: () => void;
   /** Builds the PDF and opens it in a new tab; resolves false if that failed. */
   onViewPdf?: () => Promise<boolean>;
@@ -85,10 +84,9 @@ export function SavedPanel({ text, nextStep, onBack, onViewPdf }: {
       {/* Focus lands on the heading, so screen readers hear it and no button shows a focus ring after a tap. */}
       <h2 ref={heading} role="status" tabIndex={-1} style={{ margin: 0, fontSize: 21, fontWeight: 700, outline: 'none' }}>Pain diagram saved</h2>
       <div style={{ fontSize: 15, color: colors.textMuted }}>{text}</div>
-      <div style={{ fontSize: 13, color: colors.textMuted, marginTop: 12 }}>{nextStep}</div>
       {onViewPdf && (
         <button type="button" className="pd-primary" onClick={viewPdf} aria-disabled={busy}
-          style={{ marginTop: 8, height: 48, padding: '0 20px', minWidth: 240, borderRadius: radius.control, border: 0, background: colors.primary, color: '#fff', fontSize: 16, fontWeight: 500, cursor: busy ? 'progress' : 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+          style={{ marginTop: 12, height: 48, padding: '0 20px', minWidth: 240, borderRadius: radius.control, border: 0, background: colors.primary, color: '#fff', fontSize: 16, fontWeight: 500, cursor: busy ? 'progress' : 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
           <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="M5 2.5h6.5L16 7v10.5H5z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
             <path d="M11.5 2.5V7H16" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
