@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import type { PainDiagramResult } from '../types/pain';
 import { buildPainReport, painReportImages, type PainReportImages } from '../components/PainDiagram/report';
 import { findRegion, newArea } from '../components/PainDiagram/model';
+import { colors } from '../components/PainDiagram/tokens';
 
 // A staff-only preview of the pain diagram page of the intake PDF, drawn from the same
 // report the PDF uses. Open /?preview=pdf (sample answers) or /?qa=1 (your own answers).
@@ -31,7 +32,7 @@ export const SAMPLES: Record<string, PainDiagramResult> = {
   none: { noPain: true, areas: [] },
 };
 
-const c = { teal: '#008FA0', text: '#1A1A2E', body: '#3F4250', muted: '#5B5E6B', line: '#D5D8DE', head: '#EEF2F4' };
+const c = { link: colors.primary, text: '#1A1A2E', body: '#3F4250', muted: '#5B5E6B', line: '#D5D8DE', head: '#EEF2F4' };
 
 export default function PdfPreview({ result, onClose }: { result: PainDiagramResult; onClose?: () => void }) {
   const report = buildPainReport(result);
@@ -57,8 +58,8 @@ export default function PdfPreview({ result, onClose }: { result: PainDiagramRes
         <strong style={{ color: c.text }}>PDF preview</strong>
         <span>Pain diagram page, drawn from the same data the PDF uses.</span>
         <span style={{ flex: 1 }} />
-        {images && <a href={images.front} download="pain-diagram-front.png" style={{ color: c.teal }}>Front PNG</a>}
-        {images && <a href={images.back} download="pain-diagram-back.png" style={{ color: c.teal }}>Back PNG</a>}
+        {images && <a href={images.front} download="pain-diagram-front.png" style={{ color: c.link }}>Front PNG</a>}
+        {images && <a href={images.back} download="pain-diagram-back.png" style={{ color: c.link }}>Back PNG</a>}
         {onClose && <button type="button" onClick={onClose} style={{ height: 36, padding: '0 14px', border: `1px solid ${c.line}`, borderRadius: 8, background: '#fff', cursor: 'pointer' }}>Back to the diagram</button>}
       </div>
 

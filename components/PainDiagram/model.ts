@@ -109,6 +109,7 @@ export function missingOf(a: PainArea): string[] {
     if (a.locs.includes('Toes') && !a.toes.trim()) m.push('which toes');
     if (a.locs.includes('Other') && !a.locOther.trim()) m.push('description of the location');
   }
+  if (a.score == null) m.push('pain level');
   if (!a.types.length) m.push('pain type');
   else if (a.types.includes('Other') && !a.other.trim()) m.push('description of “Other”');
   return m;

@@ -18,13 +18,13 @@ export function Header({ onMenu }: { onMenu?: () => void }) {
 export function Progress({ step, total, next }: { step: number; total: number; next?: string }) {
   return (
     <>
-      <div style={{ flex: 'none', display: 'flex', justifyContent: 'space-between', marginTop: 2, fontSize: 13 }}>
-        <span style={{ color: colors.primaryText }}>Step {step} of {total}</span>
-        {next && <span style={{ color: colors.textMuted }}>Next: {next}</span>}
+      <div style={{ flex: 'none', display: 'flex', justifyContent: 'space-between', marginTop: 16, fontSize: 14, lineHeight: '20px' }}>
+        <span style={{ color: colors.primaryText }}>Step: {step} of {total}</span>
+        {next && <span style={{ color: colors.stepNext }}>Next: {next}</span>}
       </div>
       <div role="progressbar" aria-label="Intake progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={step}
-        style={{ flex: 'none', height: 4, borderRadius: 2, background: colors.divider, marginTop: 6, overflow: 'hidden' }}>
-        <div style={{ width: `${(step / total) * 100}%`, height: '100%', background: colors.primary }} />
+        style={{ flex: 'none', height: 5, borderRadius: 3, background: colors.progressTrack, marginTop: 10, overflow: 'hidden' }}>
+        <div style={{ width: `${(step / total) * 100}%`, height: '100%', borderRadius: 3, background: colors.primary }} />
       </div>
     </>
   );

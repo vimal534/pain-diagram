@@ -24,7 +24,7 @@ export interface PainArea {
   toes: string;          // text when locs includes 'Toes'
   types: string[];       // "What does the pain feel like?" choices
   other: string;         // text when types includes 'Other'
-  score: number | null;  // 0–10, optional
+  score: number | null;  // 1–10; null until the patient moves the slider
   severity: Severity | null;
 }
 

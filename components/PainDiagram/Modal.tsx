@@ -7,6 +7,8 @@ interface Props {
   labelledBy?: string;
   onClose: () => void;
   overlayPadding?: string;
+  /** Rises from the bottom edge, full width, instead of floating in the middle. */
+  sheet?: boolean;
   panelStyle?: CSSProperties;
   children: ReactNode;
 }
@@ -15,7 +17,7 @@ interface Props {
  * A dialog drawn over the diagram. Focus moves into it when it opens and back to where the
  * patient was when it closes; Tab stays inside it; Escape and the backdrop close it.
  */
-export default function Modal({ role = 'dialog', label, labelledBy, onClose, overlayPadding = '16px', panelStyle, children }: Props) {
+export default function Modal({ role = 'dialog', label, labelledBy, onClose, overlayPadding = '16px', sheet = false, panelStyle, children }: Props) {
   const panel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -51,10 +53,11 @@ export default function Modal({ role = 'dialog', label, labelledBy, onClose, ove
   };
 
   return (
-    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: overlayPadding, zIndex: 20 }}>
+    <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: sheet ? 'flex-end' : 'center', justifyContent: 'center', padding: overlayPadding, zIndex: 20 }}>
       <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: colors.scrim }} />
       <div
         ref={panel}
+        className={sheet ? 'pd-sheet' : undefined}
         role={role}
         aria-modal="true"
         aria-label={label}

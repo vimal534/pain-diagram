@@ -3,7 +3,7 @@ import type { PainArea } from '../../types/pain';
 import Modal from './Modal';
 import Checkbox from './Checkbox';
 import { RegionThumbnail } from './BodyFigure';
-import { LOCS, TYPES, WHOLE, findRegion, missingOf, severityOf, spans } from './model';
+import { LOCS, TYPES, WHOLE, findRegion, missingOf, severityOf } from './model';
 import { colors, radius, severityColor, shadow } from './tokens';
 
 export type Draft = PainArea & { isNew: boolean };
@@ -16,7 +16,7 @@ interface Props {
   onCancel: () => void;
 }
 
-const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const THUMB = 26;
 
 const blurOnEnter = (e: KeyboardEvent<HTMLInputElement>) => {
   if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); }
@@ -41,22 +41,21 @@ function TextField({ value, onChange, label, placeholder }: { value: string; onC
   );
 }
 
-function SectionTitle({ title, required }: { title: string; required?: boolean }) {
+function SectionTitle({ title, multiple }: { title: string; multiple?: boolean }) {
   return (
     <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
-      <span style={{ fontSize: 15, fontWeight: 700 }}>
-        {title}{required && <> <span aria-hidden="true" style={{ color: colors.error }}>*</span></>}
+      <span style={{ fontSize: 14, fontWeight: 700 }}>
+        {title} <span aria-hidden="true" style={{ color: severityColor.Severe }}>*</span>
       </span>
-      <span style={{ fontSize: 13, color: colors.textMuted }}>Select all that apply</span>
+      {multiple && <span style={{ fontSize: 12.5, color: colors.textMuted }}>Select all that apply</span>}
     </div>
   );
 }
 
-const FieldError = ({ children }: { children: string }) => <div style={{ fontSize: 13, color: colors.error }}>{children}</div>;
+const FieldError = ({ children }: { children: string }) => <div data-field-error style={{ fontSize: 13, color: colors.error }}>{children}</div>;
 
 export default function DetailDialog({ draft: d, attempted, onChange, onSave, onCancel }: Props) {
   const scrollBox = useRef<HTMLDivElement>(null);
-  const severityBox = useRef<HTMLDivElement>(null);
 
   const miss = missingOf(d);
   const region = findRegion(d.id);
@@ -71,20 +70,14 @@ export default function DetailDialog({ draft: d, attempted, onChange, onSave, on
     return { ...x, locs };
   });
 
-  // After the first pain type is picked, bring the severity slider into view if it's below the fold.
-  const revealSeverity = () => setTimeout(() => {
-    const box = scrollBox.current, sec = severityBox.current;
-    if (!box || !sec) return;
-    const bb = box.getBoundingClientRect(), sb = sec.getBoundingClientRect();
-    if (sb.bottom <= bb.bottom - 8) return;
-    const target = box.scrollTop + (sb.bottom - bb.bottom) + 16;
-    box.scrollTo({ top: Math.min(target, box.scrollTop + (sb.top - bb.top) - 16), behavior: reducedMotion() ? 'auto' : 'smooth' });
-  }, 60);
-
-  const toggleType = (t: string) => {
-    const first = !d.types.length && t !== 'Other';
+  const toggleType = (t: string) =>
     onChange(x => ({ ...x, types: x.types.includes(t) ? x.types.filter(y => y !== t) : [...x.types, t] }));
-    if (first) revealSeverity();
+
+  // The button stays tappable while answers are missing, so it can say which ones and scroll to the first.
+  const complete = !miss.length;
+  const save = () => {
+    onSave();
+    if (!complete) setTimeout(() => scrollBox.current?.querySelector('[data-field-error]')?.scrollIntoView({ block: 'center' }), 60);
   };
 
   const setScore = (value: string) => {
@@ -93,30 +86,31 @@ export default function DetailDialog({ draft: d, attempted, onChange, onSave, on
   };
 
   const hasScore = d.score != null;
-  const pct = hasScore ? `${d.score! * 10}%` : '0%';
+  // The thumb travels inside the track, from 1 at the left end to 10 at the right.
+  const at = hasScore ? (d.score! - 1) / 9 : 0;
+  const thumbLeft = `calc((100% - ${THUMB}px) * ${at})`;
 
   return (
-    <Modal label={d.label} onClose={onCancel} overlayPadding="16px 10px"
-      panelStyle={{ maxHeight: '100%', borderRadius: radius.dialog, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-      <div style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '14px 8px 14px 16px', borderBottom: `1px solid ${colors.divider}` }}>
-        <div style={{ width: 64, height: 64, flex: 'none', border: `1px solid ${colors.borderCard}`, borderRadius: radius.card, background: colors.surfaceSubtle, overflow: 'hidden' }}>
+    <Modal label={d.label} onClose={onCancel} sheet overlayPadding="24px 0 0"
+      panelStyle={{ maxHeight: '100%', borderRadius: `${radius.dialog}px ${radius.dialog}px 0 0`, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <div aria-hidden="true" style={{ position: 'absolute', top: 8, left: '50%', width: 42, height: 4, marginLeft: -21, borderRadius: 2, background: colors.grabber }} />
+      <div style={{ flex: 'none', display: 'flex', gap: 12, alignItems: 'center', padding: '26px 16px 14px', borderBottom: `1px solid ${colors.divider}` }}>
+        <div style={{ width: 28, height: 52, padding: 3, flex: 'none', border: `1px solid ${colors.borderControl}`, borderRadius: 5, background: colors.surface }}>
           <RegionThumbnail regionId={d.id} />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 19, fontWeight: 500 }}>{d.label}</div>
-          <div style={{ fontSize: 13, color: colors.textMuted, marginTop: 2 }}>
-            {spans(d) ? 'Marked on the front and back of the body' : 'Tell us more about this pain area'}
-          </div>
+          <div style={{ fontSize: 16, lineHeight: '20px', fontWeight: 700 }}>{d.label}</div>
+          <div style={{ fontSize: 12.5, lineHeight: '18px', color: colors.textMuted, marginTop: 1 }}>Tell us more about this pain area</div>
         </div>
-        <button type="button" onClick={onCancel} aria-label="Close"
-          style={{ width: 44, height: 44, border: 0, background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: colors.textBody, alignSelf: 'flex-start' }}>
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+        <button type="button" className="pd-icon" onClick={onCancel} aria-label="Close"
+          style={{ width: 34, height: 34, flex: 'none', border: 0, borderRadius: 6, background: colors.surfaceMuted, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: colors.text }}>
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.2 1.2l7.6 7.6M8.8 1.2L1.2 8.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
         </button>
       </div>
 
-      <div ref={scrollBox} style={{ overflowY: 'auto', padding: 16, display: 'flex', flexDirection: 'column', gap: 22 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <SectionTitle title="Where exactly?" required />
+      <div ref={scrollBox} className="pd-scroll" style={{ minHeight: 0, overflowY: 'auto', padding: '16px 16px 34px', display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <SectionTitle title="Where exactly?" multiple />
           <div role="group" aria-label="Where exactly? Required. Select all that apply." style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             {locOptions.map(l => (
               <Checkbox key={l} checked={d.locs.includes(l)} invalid={attempted && !d.locs.length} onToggle={() => toggleLoc(l)}>{l}</Checkbox>
@@ -133,8 +127,41 @@ export default function DetailDialog({ draft: d, attempted, onChange, onSave, on
           )}
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <SectionTitle title="What does the pain feel like?" required />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <SectionTitle title="How bad is the pain right now?" />
+          <div aria-live="polite" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 8, height: 24, lineHeight: '24px', fontSize: 14 }}>
+            {hasScore ? (
+              <><span style={{ fontSize: 18, fontWeight: 700 }}>{d.score}</span><span>{d.severity}</span></>
+            ) : (
+              <span style={{ fontSize: 13, color: colors.textMuted }}>Move the slider</span>
+            )}
+          </div>
+          <div className="pd-slider" style={{ position: 'relative', height: 32 }}>
+            <div style={{ position: 'absolute', left: 0, right: 0, top: 12, height: 8, borderRadius: 4, background: colors.sliderTrack }} />
+            {hasScore && (
+              <div style={{ position: 'absolute', left: 0, top: 12, height: 8, borderRadius: 4, width: `calc(${thumbLeft} + ${THUMB / 2}px)`, background: severityColor[d.severity!], transition: 'background .15s' }} />
+            )}
+            <div className="pd-thumb" style={{ position: 'absolute', top: 3, left: thumbLeft, width: THUMB, height: THUMB, borderRadius: THUMB / 2, background: colors.surface, boxShadow: shadow.thumb, pointerEvents: 'none' }} />
+            <input
+              type="range" min={1} max={10} step={1}
+              value={d.score ?? 1}
+              onChange={e => setScore(e.target.value)}
+              // The slider already rests on 1, so choosing 1 first changes nothing: record it from the tap or key.
+              onClick={e => setScore(e.currentTarget.value)}
+              onKeyDown={e => { if (!hasScore && ['Enter', ' ', 'Home', 'ArrowLeft', 'ArrowDown'].includes(e.key)) { e.preventDefault(); setScore('1'); } }}
+              aria-label="How bad is the pain right now, 1 to 10. Required."
+              aria-valuetext={hasScore ? `${d.score} out of 10, ${d.severity}` : 'Not rated'}
+              style={{ position: 'absolute', inset: 0, width: '100%', height: 32, margin: 0, opacity: 0, cursor: 'pointer' }}
+            />
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, lineHeight: '16px', marginTop: -6, color: colors.textMuted }}>
+            <span>1 · Mild</span><span>10 · Worst possible</span>
+          </div>
+          {attempted && miss.includes('pain level') && <FieldError>Move the slider to rate the pain.</FieldError>}
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <SectionTitle title="What does the pain feel like?" multiple />
           <div role="group" aria-label="What does the pain feel like? Required. Select all that apply." style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             {TYPES.map(t => (
               <Checkbox key={t} checked={d.types.includes(t)} invalid={attempted && !d.types.length} onToggle={() => toggleType(t)}>{t}</Checkbox>
@@ -148,51 +175,15 @@ export default function DetailDialog({ draft: d, attempted, onChange, onSave, on
           )}
         </div>
 
-        <div ref={severityBox} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <span style={{ fontSize: 15, fontWeight: 700 }}>
-            How bad is the pain right now? <span style={{ fontWeight: 400, color: colors.textMuted }}>(optional)</span>
-          </span>
-          <div aria-live="polite" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 10, minHeight: 48, paddingTop: 4 }}>
-            {hasScore ? (
-              <>
-                <span style={{ fontSize: 40, fontWeight: 500, lineHeight: 1, color: colors.text }}>{d.score}</span>
-                <span style={{ fontSize: 20, fontWeight: 500, color: colors.text }}>{d.score === 0 ? 'No pain' : d.severity}</span>
-              </>
-            ) : (
-              <span style={{ fontSize: 15, color: colors.textMuted, alignSelf: 'center' }}>Tap or drag the slider to rate</span>
-            )}
-          </div>
-          <div style={{ padding: '0 14px' }}>
-            <div className="pd-slider" style={{ position: 'relative', height: 32 }}>
-              <div style={{ position: 'absolute', left: 0, right: 0, top: 13, height: 6, borderRadius: 3, background: colors.sliderTrack }} />
-              <div style={{ position: 'absolute', left: 0, top: 13, height: 6, borderRadius: 3, width: pct, background: d.severity ? severityColor[d.severity] : colors.sliderTrack, transition: 'background .15s' }} />
-              {hasScore && (
-                <div className="pd-thumb" style={{ position: 'absolute', top: 2, left: pct, width: 28, height: 28, marginLeft: -14, borderRadius: 14, background: colors.surface, border: `1px solid ${colors.sliderThumbBorder}`, boxShadow: shadow.thumb, pointerEvents: 'none' }} />
-              )}
-              <input
-                type="range" min={0} max={10} step={1}
-                value={d.score ?? 0}
-                onChange={e => setScore(e.target.value)}
-                onClick={e => setScore(e.currentTarget.value)}
-                aria-label="How bad is the pain right now, 0 to 10"
-                aria-valuetext={hasScore ? `${d.score} out of 10, ${d.score === 0 ? 'No pain' : d.severity}` : 'Not rated'}
-                style={{ position: 'absolute', top: 0, left: -14, width: 'calc(100% + 28px)', height: 32, margin: 0, opacity: 0, cursor: 'pointer' }}
-              />
-            </div>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: colors.textMuted }}>
-            <span>0 · No pain</span><span>10 · Worst possible</span>
-          </div>
-        </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 12, padding: '12px 16px 16px', borderTop: `1px solid ${colors.divider}` }}>
+      <div style={{ flex: 'none', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, padding: '12px 16px', borderTop: `1px solid ${colors.divider}` }}>
         <button type="button" onClick={onCancel}
-          style={{ height: 52, borderRadius: radius.control, border: `1.5px solid ${colors.borderInput}`, background: colors.surface, color: colors.text, fontSize: 16, cursor: 'pointer' }}>
+          style={{ height: 46, borderRadius: radius.control, border: `1.5px solid ${colors.borderControl}`, background: colors.surface, color: colors.text, fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
           Cancel
         </button>
-        <button type="button" className="pd-primary" onClick={onSave}
-          style={{ height: 52, borderRadius: radius.control, border: 0, background: colors.primary, color: '#fff', fontSize: 16, fontWeight: 500, cursor: 'pointer' }}>
+        <button type="button" className="pd-primary" onClick={save} aria-disabled={!complete}
+          style={{ height: 46, borderRadius: radius.control, border: 0, background: complete ? colors.primary : colors.primaryDisabled, color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
           {d.isNew ? 'Add pain area' : 'Save changes'}
         </button>
       </div>

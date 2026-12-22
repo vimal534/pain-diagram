@@ -4,6 +4,8 @@ import { REGIONS, areaFor, badgesFor, findRegion } from './model';
 import { colors, font } from './tokens';
 
 export const FULL_VIEWBOX = '150 50 720 1430';
+// The same figure with less margin, for the screen.
+const SCREEN_VIEWBOX = '150 64 720 1368';
 
 // Whether the patient's last input was the keyboard (Tab, arrows, Enter) rather than touch or mouse.
 let usingKeyboard = false;
@@ -41,7 +43,7 @@ export default function BodyFigure({ view, areas, locked = false, onTap, onHint 
   const badges = badgesFor(view, areas);
 
   return (
-    <svg viewBox={FULL_VIEWBOX} width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style={{ display: 'block' }}>
+    <svg viewBox={SCREEN_VIEWBOX} width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style={{ display: 'block' }}>
       {regions.map(r => {
         const idx = areaFor(areas, r.id);
         const off = locked && idx < 0;
@@ -76,8 +78,8 @@ export default function BodyFigure({ view, areas, locked = false, onTap, onHint 
       )}
       {badges.map(b => (
         <g key={'b' + b.key} style={{ pointerEvents: 'none' }} aria-hidden="true">
-          <circle cx={b.cx} cy={b.cy} r={34} fill="#fff" />
-          <text x={b.cx} y={b.cy + 15} textAnchor="middle" fontSize={42} fontWeight={700} fontFamily={font.family} fill={colors.text}>{b.n}</text>
+          <circle cx={b.cx} cy={b.cy} r={28} fill="#fff" />
+          <text x={b.cx} y={b.cy + 13} textAnchor="middle" fontSize={36} fontWeight={700} fontFamily={font.family} fill={colors.text}>{b.n}</text>
         </g>
       ))}
     </svg>
@@ -86,30 +88,11 @@ export default function BodyFigure({ view, areas, locked = false, onTap, onHint 
 
 // ─── Thumbnail ────────────────────────────────────────────────────────────────
 
-const bboxCache: Record<string, { x: number; y: number; w: number; h: number }> = {};
-
-function bboxOf(id: string) {
-  if (bboxCache[id]) return bboxCache[id];
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('style', 'position:absolute;left:-9999px;top:0;width:10px;height:10px');
-  const g = document.createElementNS(ns, 'g');
-  findRegion(id).paths.forEach(d => { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); g.appendChild(p); });
-  svg.appendChild(g);
-  document.body.appendChild(svg);
-  const b = g.getBBox();
-  svg.remove();
-  return (bboxCache[id] = { x: b.x, y: b.y, w: b.width, h: b.height });
-}
-
-/** Close-up of one region, highlighted, for the detail dialog header. */
+/** The whole figure with one region highlighted, for the detail sheet header. */
 export function RegionThumbnail({ regionId }: { regionId: string }) {
   const r = findRegion(regionId);
-  const b = bboxOf(regionId);
-  const s = Math.max(b.w, b.h) * 1.35 + 30;
-  const vb = `${b.x + b.w / 2 - s / 2} ${b.y + b.h / 2 - s / 2} ${s} ${s}`;
   return (
-    <svg viewBox={vb} width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style={{ display: 'block' }} aria-hidden="true">
+    <svg viewBox={FULL_VIEWBOX} width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style={{ display: 'block' }} aria-hidden="true">
       {REGIONS[r.view].map(x => (
         <g key={x.id} fill={x.id === regionId ? colors.bodySelected : colors.bodyBase}>
           {x.paths.map((d, j) => <path key={j} d={d} />)}

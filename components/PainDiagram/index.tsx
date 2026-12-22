@@ -66,7 +66,7 @@ function useMoreBelow() {
   return { el, moreBelow, check, scrollMore };
 }
 
-export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true, step = 7, totalSteps = 16, nextStepName = 'Social History' }: Props) {
+export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true, step = 3, totalSteps = 6, nextStepName = 'PHQ-9' }: Props) {
   const [areas, setAreas] = useState<PainArea[]>([]);
   const [view, setView] = useState<View>('front');
   const [noPain, setNoPain] = useState(false);
@@ -185,59 +185,58 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
 
       <main style={{ flex: 1, minHeight: 0, position: 'relative', display: 'flex', flexDirection: 'column' }}>
         <div ref={scroll.el} onScroll={scroll.check} className="pd-scroll"
-          style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', padding: '10px 16px 12px' }}>
-          <h1 style={{ flex: 'none', margin: 0, fontSize: 22, fontWeight: 500, color: colors.primaryText }}>Pain Diagram</h1>
+          style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', padding: '16px 16px 28px' }}>
+          <h1 style={{ flex: 'none', margin: 0, fontSize: 22, lineHeight: '26px', fontWeight: 700, color: colors.primaryText }}>Pain diagram</h1>
           <Progress step={step} total={totalSteps} next={nextStepName} />
 
-          <h2 style={{ flex: 'none', margin: '10px 0 8px', fontSize: 17, fontWeight: 700 }}>Where do you have pain or an injury?</h2>
+          {/* The gap and the figure give way first on short screens, so the no-pain choice stays in view. */}
+          <h2 style={{ flex: 'none', margin: '0 4px 16px', paddingTop: 'clamp(12px, calc(100cqh - 780px), 39px)', fontSize: 16, lineHeight: '20px', fontWeight: 700 }}>Where do you have pain or an injury?</h2>
 
           <div style={{
-            border: `1px solid ${colors.borderCard}`, borderRadius: radius.panel, background: colors.surfaceSubtle, padding: '6px 12px',
-            opacity: noPain ? 0.55 : 1, flex: '1 0 auto', display: 'flex', flexDirection: 'column',
+            border: `1px solid ${colors.borderCard}`, borderRadius: radius.panel, background: colors.surfaceSubtle, padding: '12px 12px 10px',
+            margin: '0 4px', flex: 'none', display: 'flex', flexDirection: 'column',
           }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: 8, padding: '2px 4px 0' }}>
-              <span style={{ fontSize: 11, fontWeight: 500, letterSpacing: 1, lineHeight: 1.3, color: colors.textMuted, minWidth: 0 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: 8 }}>
+              <span style={{ fontSize: 10, fontWeight: 500, letterSpacing: 0.4, lineHeight: 1.3, color: colors.textMuted, minWidth: 0 }}>
                 {view === 'front' ? 'YOUR RIGHT' : 'YOUR LEFT'}
               </span>
-              <div role="tablist" aria-label="Body view" style={{ display: 'flex', gap: 2, padding: 2, background: colors.tabTrack, borderRadius: radius.pill }}>
+              <div role="tablist" aria-label="Body view" style={{ display: 'flex', padding: 3, background: colors.tabTrack, borderRadius: radius.pill }}>
                 {(['front', 'back'] as View[]).map(v => {
                   const on = view === v;
                   return (
                     <button key={v} type="button" role="tab" aria-selected={on} tabIndex={on ? 0 : -1}
                       onClick={() => { setView(v); setHint(null); }} onKeyDown={tabKeys}
                       style={{
-                        height: 34, padding: '0 14px', border: 0, borderRadius: 17, background: on ? colors.surface : 'transparent',
-                        boxShadow: on ? shadow.tab : 'none', color: on ? colors.primaryText : colors.textBody, fontSize: 13, fontWeight: 500,
+                        height: 34, padding: '0 12px', border: 0, borderRadius: 17, background: on ? colors.surface : 'transparent',
+                        boxShadow: on ? shadow.tab : 'none', color: on ? colors.primaryText : colors.text, fontSize: 14, fontWeight: on ? 500 : 400,
                         cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6,
                       }}>
                       {v === 'front' ? 'Front' : 'Back'}
-                      {counts[v] > 0 && (
-                        <span aria-label={`, ${plural(counts[v], 'area', 'areas')}`} style={{
-                          minWidth: 18, height: 18, padding: '0 5px', borderRadius: 9, background: colors.countBadge, color: '#fff',
-                          fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                        }}>{counts[v]}</span>
-                      )}
+                      <span aria-label={`, ${plural(counts[v], 'area', 'areas')}`} style={{
+                        minWidth: 18, height: 18, padding: '0 5px', borderRadius: 9, background: on ? colors.primary : colors.countBadge,
+                        color: on ? '#fff' : colors.text, fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                      }}>{counts[v]}</span>
                     </button>
                   );
                 })}
               </div>
-              <span style={{ fontSize: 11, fontWeight: 500, letterSpacing: 1, lineHeight: 1.3, color: colors.textMuted, textAlign: 'right', minWidth: 0 }}>
+              <span style={{ fontSize: 10, fontWeight: 500, letterSpacing: 0.4, lineHeight: 1.3, color: colors.textMuted, textAlign: 'right', minWidth: 0 }}>
                 {view === 'front' ? 'YOUR LEFT' : 'YOUR RIGHT'}
               </span>
             </div>
-            <div style={{ flex: 1, minHeight: 'clamp(250px, calc(100cqh - 470px), 330px)', maxHeight: 440, marginTop: 6, position: 'relative' }}>
+            <div style={{ height: 'clamp(250px, calc(100cqh - 510px), 400px)', marginTop: 12, position: 'relative' }}>
               <div style={{ position: 'absolute', inset: 0 }}>
                 <BodyFigure view={view} areas={areas} locked={atLimit} onTap={openRegion} onHint={setHint} />
               </div>
             </div>
-            <div aria-live="polite" style={{ textAlign: 'center', fontSize: 14, color: colors.textBody, minHeight: 20, marginTop: 2 }}>
+            <div aria-live="polite" style={{ textAlign: 'center', fontSize: 13, lineHeight: '20px', color: colors.textMuted, minHeight: 20, marginTop: 8 }}>
               {hintRegion ? hintRegion.label : atLimit ? (
                 <span key={nudge} className={nudge ? 'pd-nudge' : undefined} style={{
                   display: 'inline-flex', alignItems: 'flex-start', gap: 8, textAlign: 'left', padding: '8px 12px', borderRadius: radius.card,
-                  background: colors.primarySoft, color: colors.primaryText, fontSize: 13, lineHeight: 1.4,
+                  background: colors.primarySoft, color: colors.text, fontSize: 13, lineHeight: 1.4,
                   border: `0.5px solid ${colors.primary}`,
                 }}>
-                  <svg width="16" height="16" viewBox="0 0 22 22" fill="none" aria-hidden="true" style={{ flex: 'none', marginTop: 1 }}>
+                  <svg width="16" height="16" viewBox="0 0 22 22" fill="none" aria-hidden="true" style={{ flex: 'none', marginTop: 1, color: colors.primary }}>
                     <circle cx="11" cy="11" r="8.5" stroke="currentColor" strokeWidth="1.8" />
                     <path d="M11 10v5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                     <circle cx="11" cy="7" r="1.1" fill="currentColor" />
@@ -249,16 +248,16 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
           </div>
 
           {areas.length === 0 && (
-            <Checkbox checked={noPain} boxSize={22} onToggle={() => { setNoPain(n => !n); setError(''); }}
-              style={{ flex: 'none', width: '100%', gap: 12, marginTop: 8, borderRadius: radius.card }}>
-              <span style={{ fontSize: 16, fontWeight: 500, color: colors.text, lineHeight: 1.3 }}>I don't have any pain or injury</span>
+            <Checkbox checked={noPain} boxSize={20} onToggle={() => { setNoPain(n => !n); setError(''); }}
+              style={{ flex: 'none', minHeight: 46, gap: 12, margin: '12px 4px 0', padding: '8px 14px', borderColor: noPain ? colors.primary : colors.borderCard }}>
+              <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.3 }}>I don't have any pain or injury</span>
             </Checkbox>
           )}
 
           {areas.length > 0 && (
-            <section aria-labelledby="pd-areas-title" style={{ flex: 'none', marginTop: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <section aria-labelledby="pd-areas-title" style={{ flex: 'none', margin: '20px 4px 0', display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                <h3 id="pd-areas-title" style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>Your Pain Areas</h3>
+                <h3 id="pd-areas-title" style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>Your Pain Areas</h3>
                 <span style={{ fontSize: 13, color: colors.textMuted }}>{plural(areas.length, 'area', 'areas')}</span>
               </div>
               <ul style={{ margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -268,7 +267,7 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
               </ul>
               {/* At the limit, the note under the figure explains what to do. */}
               {!atLimit && (
-                <div style={{ textAlign: 'center', fontSize: 14, color: colors.textBody, marginTop: 4 }}>Tap the body to add another.</div>
+                <div style={{ textAlign: 'center', fontSize: 13, color: colors.textMuted, marginTop: 4 }}>Tap the body to add another.</div>
               )}
             </section>
           )}
@@ -290,7 +289,7 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
         )}
       </main>
 
-      <footer style={{ flex: 'none', borderTop: `1px solid ${colors.divider}`, padding: '8px 16px 16px', background: colors.surface, boxShadow: shadow.footer }}>
+      <footer style={{ flex: 'none', padding: '22px 20px 23px', background: colors.surface, boxShadow: shadow.footer }}>
         {error && (
           <div role="alert" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 14, color: colors.error, marginBottom: 10 }}>
             <svg width="16" height="16" viewBox="0 0 14 14" style={{ flex: 'none', marginTop: 1 }} aria-hidden="true">
@@ -300,22 +299,22 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
             {error}
           </div>
         )}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'clamp(12px, 15cqw, 60px)' }}>
           <button type="button" onClick={onBack}
             style={{
-              height: 52, borderRadius: radius.control, border: `1.5px solid ${colors.primary}`, background: colors.surface, color: colors.primaryText,
-              fontSize: 17, fontWeight: 500, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, cursor: 'pointer',
+              height: 45, borderRadius: radius.control, border: `1px solid ${colors.primary}`, background: colors.surface, color: colors.primaryText,
+              fontSize: 16, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, cursor: 'pointer',
             }}>
-            <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M15 7H2M7 1L1 7l6 6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <svg width="16" height="14" viewBox="0 0 16 14" overflow="visible" aria-hidden="true"><path d="M15 7H2M7 1L1 7l6 6" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
             Back
           </button>
           <button type="button" className="pd-primary" onClick={onContinue}
             style={{
-              height: 52, borderRadius: radius.control, border: 0, background: colors.primary, color: '#fff', fontSize: 17, fontWeight: 500,
+              height: 45, borderRadius: radius.control, border: 0, background: colors.primary, color: '#fff', fontSize: 16, fontWeight: 700,
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, cursor: 'pointer',
             }}>
             Continue
-            <svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 7h13M9 1l6 6-6 6" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <svg width="16" height="14" viewBox="0 0 16 14" overflow="visible" aria-hidden="true"><path d="M1 7h13M9 1l6 6-6 6" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
         </div>
       </footer>
