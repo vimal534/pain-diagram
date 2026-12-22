@@ -190,7 +190,7 @@ export default function PainDiagram({ onComplete, onBack, onMenu, showPdf = true
           <Progress step={step} total={totalSteps} next={nextStepName} />
 
           {/* The gap and the figure give way first on short screens, so the no-pain choice stays in view. */}
-          <h2 style={{ flex: 'none', margin: '0 4px 16px', paddingTop: 'clamp(12px, calc(100cqh - 780px), 39px)', fontSize: 16, lineHeight: '20px', fontWeight: 700 }}>Where do you have pain or an injury?</h2>
+          <h2 style={{ flex: 'none', margin: '0 4px 16px', paddingTop: 'clamp(12px, calc(100cqh - 780px), 20px)', fontSize: 16, lineHeight: '20px', fontWeight: 700 }}>Where do you have pain or an injury?</h2>
 
           <div style={{
             border: `1px solid ${colors.borderCard}`, borderRadius: radius.panel, background: colors.surfaceSubtle, padding: '12px 12px 10px',
