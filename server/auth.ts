@@ -97,8 +97,7 @@ export function safeReturnTo(value: string | null, origin: string): string {
   }
 }
 
-const loginPath = (returnTo: string, switchAccount = false) =>
-  `/api/auth/login?returnTo=${encodeURIComponent(returnTo)}${switchAccount ? '&switch=1' : ''}`;
+const loginPath = (returnTo: string) => `/api/auth/login?returnTo=${encodeURIComponent(returnTo)}`;
 
 // ─── Google ───────────────────────────────────────────────────────────────────
 
@@ -182,7 +181,9 @@ export async function guard(request: Request, rawEnv: AuthEnv): Promise<Response
       code_challenge: challenge,
       code_challenge_method: 'S256',
       hd: domain, // only a hint for Google's account list; isAllowed() decides
-      ...(url.searchParams.has('switch') ? { prompt: 'select_account' } : {}),
+      // Signing out here doesn't sign the browser out of Google. Without this, Google would let the
+      // same person straight back in without showing anything.
+      prompt: 'select_account',
     }).toString();
     return redirect(google.toString(), [setCookie(url, 'pending', await seal(pending, env.SESSION_SECRET), PENDING_SECONDS)]);
   }
@@ -190,7 +191,7 @@ export async function guard(request: Request, rawEnv: AuthEnv): Promise<Response
   if (path === CALLBACK) {
     const clear = setCookie(url, 'pending', '', 0);
     const pending = await unseal(readCookie(request, cookieName(url, 'pending')), 'pending', env.SESSION_SECRET);
-    const retry = loginPath(pending?.returnTo ?? '/', true);
+    const retry = loginPath(pending?.returnTo ?? '/');
     const code = url.searchParams.get('code');
     if (!pending || url.searchParams.get('state') !== pending.state) return page(400, { kind: 'failed', loginHref: retry }, [clear]);
     // An "Internal" Google consent screen refuses outside accounts itself or the person cancelled.

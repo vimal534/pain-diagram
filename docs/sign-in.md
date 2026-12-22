@@ -22,6 +22,8 @@ plus `/api/auth/callback`, is also a redirect URI and the settings are enabled f
 ## Good to know
 
 - A login lasts 8 hours. Changing `SESSION_SECRET` signs everyone out.
+- Google asks which account to use at every sign-in. It may not ask for the password again if the browser is
+  still signed in to Google; on a shared computer, sign out of Google too.
 - An account removed from Google Workspace keeps access until its current login ends, at most 8 hours.
 - Local: put the four settings in `.env.local`, then `npm run dev:auth`. Plain `npm run dev` has no sign-in.
 - `npm test` checks the rules against a stand-in for Google.

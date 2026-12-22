@@ -46,6 +46,7 @@ test('a yosicare.com account gets in and returns to the page it asked for', asyn
   const { res, google, start } = await signIn();
   assert.equal(google.searchParams.get('redirect_uri'), ORIGIN + '/api/auth/callback');
   assert.equal(google.searchParams.get('hd'), 'yosicare.com');
+  assert.equal(google.searchParams.get('prompt'), 'select_account');
   assert.ok(tokenRequest.get('code_verifier'));
   assert.equal(res.status, 302);
   assert.equal(res.headers.get('location'), '/?qa=1');
