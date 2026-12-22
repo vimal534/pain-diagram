@@ -101,7 +101,9 @@ test('changed, expired, foreign and mislabeled cookies do not work', async () =>
 
 test('missing or weak settings keep the site closed', async () => {
   for (const k of Object.keys(env)) assert.equal((await get('/', { e: { ...env, [k]: '' } })).status, 503, k);
-  assert.equal((await get('/', { e: { ...env, SESSION_SECRET: 'short' } })).status, 503);
+  const res = await get('/', { e: { ...env, SESSION_SECRET: 'short', ALLOWED_DOMAIN: ' ' } });
+  assert.equal(res.status, 503);
+  assert.equal(res.headers.get('x-sign-in-setup'), 'SESSION_SECRET too short, ALLOWED_DOMAIN missing');
 });
 
 test('sign out needs POST and clears the session', async () => {

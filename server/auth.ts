@@ -139,17 +139,31 @@ export const isAllowed = (c: Pick<IdClaims, 'email' | 'email_verified' | 'hd'>, 
 
 // ─── The gate ─────────────────────────────────────────────────────────────────
 
+const settingProblems = (env: Required<AuthEnv>) =>
+  (Object.keys(env) as (keyof AuthEnv)[]).flatMap(name =>
+    !env[name] ? [`${name} missing`] : name === 'SESSION_SECRET' && env[name].length < 32 ? [`${name} too short`] : []);
+
 /** Answers the request, or returns null when the person is signed in and may continue. */
 export async function guard(request: Request, rawEnv: AuthEnv): Promise<Response | null> {
   const url = new URL(request.url);
   const path = url.pathname;
   if (PUBLIC_PATHS.has(path)) return null;
 
-  const domain = rawEnv.ALLOWED_DOMAIN?.trim().toLowerCase();
-  if (!rawEnv.GOOGLE_CLIENT_ID || !rawEnv.GOOGLE_CLIENT_SECRET || !domain || (rawEnv.SESSION_SECRET?.length ?? 0) < 32) {
-    return page(503, { kind: 'unavailable' });
+  const env: Required<AuthEnv> = {
+    GOOGLE_CLIENT_ID: rawEnv.GOOGLE_CLIENT_ID?.trim() ?? '',
+    GOOGLE_CLIENT_SECRET: rawEnv.GOOGLE_CLIENT_SECRET?.trim() ?? '',
+    SESSION_SECRET: rawEnv.SESSION_SECRET?.trim() ?? '',
+    ALLOWED_DOMAIN: rawEnv.ALLOWED_DOMAIN?.trim().toLowerCase() ?? '',
+  };
+  const domain = env.ALLOWED_DOMAIN;
+  const problems = settingProblems(env);
+  if (problems.length) {
+    // Names only, never values: enough for whoever sets the site up to see what to fix.
+    console.error('Sign-in settings to fix:', problems.join(', '));
+    const closed = page(503, { kind: 'unavailable' });
+    closed.headers.set('X-Sign-In-Setup', problems.join(', '));
+    return closed;
   }
-  const env = { ...rawEnv, ALLOWED_DOMAIN: domain } as Required<AuthEnv>;
 
   if (path === '/api/auth/login') {
     const pending: Pending = {

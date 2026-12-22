@@ -4,7 +4,15 @@ import { guard, type AuthEnv } from './server/auth';
 
 declare const process: { env: AuthEnv };
 
+// Named one by one so the build can see which settings are used.
+const settings = (): AuthEnv => ({
+  GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+  GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+  SESSION_SECRET: process.env.SESSION_SECRET,
+  ALLOWED_DOMAIN: process.env.ALLOWED_DOMAIN,
+});
+
 export default async function middleware(request: Request): Promise<Response> {
   // Private, so no shared cache keeps a copy of a page that needs a login.
-  return (await guard(request, process.env)) ?? next({ headers: { 'Cache-Control': 'private, no-cache' } });
+  return (await guard(request, settings())) ?? next({ headers: { 'Cache-Control': 'private, no-cache' } });
 }
