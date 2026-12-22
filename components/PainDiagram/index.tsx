@@ -238,7 +238,7 @@ export default function PainDiagram({ onComplete, onChange, onBack, onMenu, step
             <div ref={note} aria-live="polite" style={{ textAlign: 'center', fontSize: 13, lineHeight: '20px', color: colors.textMuted, minHeight: 20, marginTop: 8, scrollMarginBottom: 12 }}>
               {overLimit ? (
                 <div key={nudge} className="pd-nudge" style={{
-                  display: 'flex', alignItems: 'flex-start', gap: 8, textAlign: 'left', padding: '8px 12px', borderRadius: radius.card,
+                  display: 'flex', alignItems: 'flex-start', gap: 8, textAlign: 'left', padding: '8px 12px', border: `1px solid ${colors.warningBorder}`, borderRadius: radius.card,
                   background: colors.warningSoft, color: colors.text, lineHeight: '18px',
                 }}>
                   <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none', color: colors.warning }}>

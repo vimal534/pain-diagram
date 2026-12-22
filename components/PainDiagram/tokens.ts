@@ -34,6 +34,7 @@ export const colors = {
 
   warning: '#B45309',           // icon on the selection limit warning
   warningSoft: '#FFF6E0',
+  warningBorder: '#F0C674',
 
   bodyBase: '#DEDEE3',
   bodyHover: '#C9CBD5',

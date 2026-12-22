@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import type { PainArea, View } from '../../types/pain';
 import { REGIONS, areaFor, badgesFor, findRegion } from './model';
 import { colors, font } from './tokens';
@@ -7,15 +7,26 @@ export const FULL_VIEWBOX = '150 50 720 1430';
 // The same figure with less margin, for the screen.
 const SCREEN_VIEWBOX = '150 64 720 1368';
 
-// Whether the patient's last input was the keyboard (Tab, arrows, Enter) rather than touch or mouse.
+// Whether the patient is moving around with the keyboard. Only the keys that move focus count, so typing
+// or a screenshot shortcut doesn't; any mouse or touch input ends it.
+const MOVE_KEYS = ['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 let usingKeyboard = false;
-let listening = false;
-function useInputModality() {
+
+/** Tracks the above, and calls `onPointer` when the mouse or a finger takes over. */
+function useInputModality(onPointer: () => void) {
+  const pointer = useRef(onPointer);
+  pointer.current = onPointer;
   useEffect(() => {
-    if (listening) return;
-    listening = true;
-    document.addEventListener('keydown', e => { if (!e.metaKey && !e.altKey && !e.ctrlKey) usingKeyboard = true; }, true);
-    document.addEventListener('pointerdown', () => { usingKeyboard = false; }, true);
+    const key = (e: globalThis.KeyboardEvent) => { if (!e.metaKey && !e.altKey && !e.ctrlKey && MOVE_KEYS.includes(e.key)) usingKeyboard = true; };
+    const point = () => { if (usingKeyboard) { usingKeyboard = false; pointer.current(); } };
+    document.addEventListener('keydown', key, true);
+    document.addEventListener('pointerdown', point, true);
+    document.addEventListener('pointermove', point, true);
+    return () => {
+      document.removeEventListener('keydown', key, true);
+      document.removeEventListener('pointerdown', point, true);
+      document.removeEventListener('pointermove', point, true);
+    };
   }, []);
 }
 
@@ -57,7 +68,7 @@ interface Props {
 export default function BodyFigure({ view, areas, locked = false, onTap, onHint }: Props) {
   const [hover, setHover] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
-  useInputModality();
+  useInputModality(() => setFocusId(null));
 
   const hint = (id: string | null) => { setHover(id); onHint(id); };
 
