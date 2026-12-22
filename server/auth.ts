@@ -223,5 +223,5 @@ export async function guard(request: Request, rawEnv: AuthEnv): Promise<Response
 
   const wantsPage = request.method === 'GET' && (request.headers.get('accept') ?? '').includes('text/html');
   if (!wantsPage) return new Response('Sign in required', { status: 401, headers: { 'Cache-Control': 'no-store' } });
-  return page(401, { kind: 'signin', loginHref: loginPath(safeReturnTo(path + url.search, url.origin)), domain });
+  return page(401, { kind: 'signin', loginHref: loginPath(safeReturnTo(path + url.search, url.origin)) });
 }
