@@ -84,32 +84,3 @@ export async function painDiagramPdf(result: PainDiagramResult): Promise<Blob> {
   const bytes = await doc.save();
   return new Blob([bytes.slice().buffer as ArrayBuffer], { type: 'application/pdf' });
 }
-
-/**
- * Opens the PDF in a new tab. The tab is opened during the tap so browsers don't block it,
- * then pointed at the PDF once it's ready. Returns false if no tab could be opened.
- */
-export async function openPainDiagramPdf(result: PainDiagramResult): Promise<boolean> {
-  const tab = window.open('', '_blank');
-  if (tab) {
-    tab.document.title = 'Pain Diagram PDF';
-    tab.document.body.style.cssText = 'font: 16px system-ui, sans-serif; color: #3F4250; display: grid; place-items: center; height: 100vh; margin: 0;';
-    tab.document.body.textContent = 'Preparing the PDF…';
-  }
-  try {
-    const url = URL.createObjectURL(await painDiagramPdf(result));
-    if (tab) tab.location.href = url;
-    else {
-      // The browser blocked the new tab: download the file instead.
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'pain-diagram.pdf';
-      a.click();
-    }
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    return true;
-  } catch {
-    tab?.close();
-    return false;
-  }
-}

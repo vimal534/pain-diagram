@@ -31,7 +31,7 @@ const LIMIT_TITLE = `Max ${MAX_AREAS} areas selected.`;
 const LIMIT_ACTION = 'Remove one to make room.';
 
 export { buildPainReport, figureSvg, painReportImages, painReportPayload } from './report';
-export { openPainDiagramPdf, painDiagramPdf } from './pdf';
+export { painDiagramPdf } from './pdf';
 export type { PainReport, PainReportCard, PainReportImages, PainReportPayload } from './report';
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
